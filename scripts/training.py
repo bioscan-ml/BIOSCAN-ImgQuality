@@ -24,7 +24,7 @@ sys.path.append(
 from dataloaders import get_data_loaders, get_datasets
 
 
-def train_model(train_loader, val_loader, n_epochs=60, use_wandb=False):
+def train_model(train_loader, val_loader, n_epochs=40, use_wandb=False):
     # Initialize the model,loss, optimizer,and training step function
     model, device = initialize_model()
     loss_fn = get_loss_fn()
@@ -47,7 +47,7 @@ def train_model(train_loader, val_loader, n_epochs=60, use_wandb=False):
                 "learning_rate": 0.001
             },
         )
-
+    model.train()
     # Loop through each epoch
     for epoch in range(n_epochs):
         epoch_loss = 0
@@ -121,7 +121,7 @@ def train_model(train_loader, val_loader, n_epochs=60, use_wandb=False):
             
             # Compute confusion matrix
             conf_matrix = confusion_matrix(all_val_targets, all_val_predictions)
-            class_report = classification_report(all_val_targets, all_val_predictions, target_names=['Empty', 'Blurry'])
+            class_report = classification_report(all_val_targets, all_val_predictions, target_names=['fragmented', 'not fragmented'])
 
             print(
                 f"Epoch: {epoch+1}, Val Loss: {total_val_loss:.4f}, Val Accuracy: {val_accuracy*100:.4f}%, "
@@ -181,7 +181,7 @@ def main():
     train_data, val_data = get_datasets(train_dir, val_dir)
 
     # Specify the batch size for the data loaders
-    batch_size = 10
+    batch_size = 64
 
     # Call the function to get the data loaders
     train_loader, val_loader = get_data_loaders(train_data, val_data, batch_size)

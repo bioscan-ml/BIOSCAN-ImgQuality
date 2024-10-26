@@ -2,7 +2,6 @@ import os
 import shutil
 import cv2
 from processing_helperFunctions import load_annotations, save_annotations, move_directory, create_output_directories
-from initial_filtering import compare_directories
 
 # Detects edges in an image using Canny edge detection.
 def detect_edges(image_path, threshold1=100, threshold2=150):
@@ -28,6 +27,7 @@ def too_close_to_edge(bbox, image_shape, margin=1):
 def is_small_object(bbox, max_width=100, max_height=100):
     width, height = bbox[2:]
     return width < max_width and height < max_height
+
 
 # Process images to isolate those with bounding boxes too close to the edges.
 def process_images(uncropped_clear_dir, output_dir, annotations, margin, directories):
@@ -61,9 +61,11 @@ def process_images(uncropped_clear_dir, output_dir, annotations, margin, directo
 
     save_annotations(fragmented_annotations, fragmented_dir, "fragmented_annotations.json")
     
-    # print(f"Total number of fragmented images:", len(os.listdir(fragmented_dir)))
-    # print(f"Total number of valid images:", len(os.listdir(uncropped_clear_dir)))
-    return len(os.listdir(fragmented_dir)),
+    print(f"Total number of fragmented images:", len(os.listdir(fragmented_dir)))
+    print(f"Total number of valid images:", len(os.listdir(uncropped_clear_dir)))
+    return len(os.listdir(fragmented_dir))
+
+
 
 def main():
     
@@ -79,7 +81,8 @@ def main():
         move_directory(input_dir, dest_dir)
 
     else:
-        print()
+        print(len(os.listdir(fragmented_dir)))
+
 
 if __name__ == "__main__":
     input_dir = "dataset/filtered_imgs/invalid_imgs/uncropped_clear_imgs"

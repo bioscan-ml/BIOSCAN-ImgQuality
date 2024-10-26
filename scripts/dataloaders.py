@@ -43,10 +43,20 @@ def get_data_loaders(train_data, val_data, batch_size):
 
 
 
+
+
+
 # Define the directories containing the data
 train_dir = "./dataset/data_splits/train"
 val_dir = "./dataset/data_splits/val"
 
 # Get datasets
 train_data, val_data = get_datasets(train_dir, val_dir)
+
+train_loader, val_loader = get_data_loaders(train_data, val_data, 10)
+for inputs, labels in train_loader:
+    print("Labels in this batch:", labels)
+    assert labels.min() >= 0 and labels.max() < 4, "Label out of range!"
+    break  # Print just the first batch
+
 

@@ -6,6 +6,38 @@ from torchvision import transforms
 from PIL import Image
 import random
 
+
+def get_directory_specific_annotations(coco_annotation_dict, destination_directory):
+ 
+    # Get a list of image files in the destination directory
+    image_files_in_dir = os.listdir(destination_directory)
+    
+    # Filter images in the COCO annotations that match the files in the directory
+    filtered_images = []
+    image_ids_in_dir = []
+
+    for image in coco_annotation_dict["images"]:
+        if image["file_name"] in image_files_in_dir:
+            filtered_images.append(image)
+            image_ids_in_dir.append(image["id"])
+    
+    # Filter annotations that match the image IDs of the filtered images
+    filtered_annotations = []
+    for annotation in coco_annotation_dict["annotations"]:
+        if annotation["image_id"] in image_ids_in_dir:
+            filtered_annotations.append(annotation)
+    
+    # Create a new dictionary with the filtered images, annotations, and categories
+    filtered_coco_annotations = {
+        "images": filtered_images,
+        "annotations": filtered_annotations,
+        "categories": coco_annotation_dict["categories"]  # Keep categories unchanged
+    }
+
+    return filtered_coco_annotations
+
+
+
 # Load image annotations 
 def load_annotations(input_dir, file_name):
     with open(os.path.join(input_dir, file_name)) as f:
@@ -27,6 +59,7 @@ def move_directory(source, dest):
     shutil.move(source, dest)
 
 
+
 # Creates directories for storing image classes
 def create_output_directories(output_dir,directories):
 
@@ -45,7 +78,16 @@ def create_output_directories(output_dir,directories):
     
     # return all directory paths
     return updated_arr
+
     
+def count_dir_imgs(directory_path):
+    imgs = os.listdir(directory_path)
+    count = 0
+    for img in imgs:
+        if os.path.isfile(os.path.join(directory_path, img)):
+            count += 1
+    return count
+
 
 
 def randomly_select_copy_images(source_directory, destination_directory, num_images_to_select):
@@ -106,6 +148,41 @@ def augment_image(image_path, output_dir, num_augmentations=2):
         # Save the augmented image
         augmented_image_path = os.path.join(output_dir, f"{name}_aug_{i+1}{ext}")
         augmented_image.save(augmented_image_path)
+
+
+
+def remove_duplicate_files_in_dirs(input_dir, output_dir):
+    print("original dir length: ",len(os.listdir(output_dir)))
+    for img in os.listdir(input_dir):
+        img_path = os.path.join(input_dir, img)
+        filename = os.path.basename(img_path)
+        
+        # Check if the file exists in the output  directory
+        if filename in os.listdir(output_dir):
+            output_img_path = os.path.join(output_dir, filename)
+            
+            # Delete the matching file from the output directory
+            if os.path.isfile(output_img_path):
+                os.remove(output_img_path)
+
+    print("filtered output dir length: ",len(os.listdir(output_dir)))
+    print("filtered input dir length: ",len(os.listdir(input_dir)))
+
+
+def rename_dir_files(input_dir, prefix):
+    # Iterate over all files in the input directory
+    for img in os.listdir(input_dir):
+        # Create the full path of the original file
+        original_file = os.path.join(input_dir, img)
+        
+        # Check if it's a file (not a directory)
+        if os.path.isfile(original_file):
+            # Create the new filename
+            new_file_name = f"{prefix}_{img}"
+            new_file_path = os.path.join(input_dir, new_file_name)
+            
+            # Rename the file
+            os.rename(original_file, new_file_path)
 
 
 
