@@ -4,11 +4,13 @@ import torch
 import torchvision.models as models
 from torchvision.models import ResNet18_Weights
 import torchvision.transforms as T
+import sys
+sys.path.append('data_processing/')
+from processing_helperFunctions import create_output_directories
 
 import torch.nn as nn
 from PIL import Image
 import numpy as np 
-
 
 
 # Training step for neural network
@@ -59,9 +61,55 @@ def initialize_model():
 
 
 # Get binary cross-entropy loss function.
-def get_loss_fn():
-    return BCEWithLogitsLoss()
+def get_loss_fn(class_weights=None):
+    if class_weights is not None:
+        class_weights = torch.tensor(class_weights).to(torch.device)
+        return torch.nn.BCEWithLogitsLoss(pos_weight=class_weights)
+    else:
+        return torch.nn.BCEWithLogitsLoss()
 
+
+import os
+import torch
+import torchvision.transforms as T
+from PIL import Image
+
+
+
+
+
+def filter_out_class_1_imgs(input_batch, predicted_labels, target_labels):
+    # misclassified_dir = "filtered_other_imgs"
+    # os.makedirs(misclassified_dir, exist_ok=True)
+    classified_valid = []
+
+    # Ensure tensors are on CPU and detached from the graph
+    predicted_labels = predicted_labels.clone().detach().cpu()
+    target_labels = target_labels.clone().detach().cpu()
+
+    # Array to store images with predicted label 0
+    filtered_other_images = []
+
+    for i in range(len(predicted_labels)):
+        # Check if predicted label is zero
+        if predicted_labels[i].item() == 1:
+            # # Convert the input image tensor to a PIL image
+            # image = input_batch[i].cpu().clamp(0, 1)  # Ensure values are in [0, 1]
+            # misclassified_image = T.ToPILImage()(image)  # Convert to PIL image
+            
+            # Save the image or append to the list
+            file_name = f"pred_other_idx_{i}.png"
+            # save_path = os.path.join(misclassified_dir, file_name)
+            # misclassified_image.save(save_path)
+            
+            # Optionally, you can store it in an array for further processing
+            # filtered_other_images.append(misclassified_image)
+
+    return filtered_other_images
+
+
+# Example usage
+# zero_images = misclassified_imgs(val_dir, predicted_labels, target_labels)
 
 
 def misclassified_imgs(input_batch, predicted_labels, target_labels):
@@ -97,3 +145,28 @@ def misclassified_imgs(input_batch, predicted_labels, target_labels):
             #print(f"Saving misclassified image: {save_path}")
 
             misclassified_image.save(save_path)
+
+
+def add_class_1_imgs(class_1_imgs_arr, other_imgs):
+    # Create a list to hold images that will be deleted
+    class_1_basenames = []
+    # check if array of classified class_1 images
+    for img in class_1_imgs_arr:
+        class_1_basenames .append(os.path.basename(img))
+
+    # class_1_basenames = [os.path.basename(img) for img in class_1_imgs_arr]
+
+    # Check for images in class_1_imgs_arr that are in other_imgs
+    
+    for img in other_imgs:
+        basename = os.path.basename(img)  # Get the basename of the current other image
+        # Check if the basename is in the class_1_basenames
+        if basename in class_1_basenames:
+            print("REMOVING IMAGE",img)
+            other_imgs.add(img)
+    
+    return other_imgs  # return the modified list
+
+
+
+  

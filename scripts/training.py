@@ -1,4 +1,5 @@
 from pathlib import Path
+import shutil
 from sklearn.metrics import classification_report, confusion_matrix, f1_score, precision_score, recall_score, accuracy_score
 import torch
 import sys
@@ -9,9 +10,10 @@ from torch.optim.lr_scheduler import ReduceLROnPlateau
 import argparse
 from training_helperFunctions import misclassified_imgs
 
-
-
+from multiclass_training_helper_funcs import misclassified_imgs
+from processing_helperFunctions import create_output_directories
 from training_helperFunctions import (
+    filter_out_class_1_imgs,
     initialize_model,
     get_loss_fn,
     train_step
@@ -24,11 +26,11 @@ sys.path.append(
 from dataloaders import get_data_loaders, get_datasets
 
 
-def train_model(train_loader, val_loader, n_epochs=40, use_wandb=False):
+def train_model(train_loader, val_loader, class_1, val_dir, other_imgs, val_data, n_epochs=10, use_wandb=False):
     # Initialize the model,loss, optimizer,and training step function
     model, device = initialize_model()
     loss_fn = get_loss_fn()
-    optimizer = torch.optim.AdamW(model.parameters(), lr=0.001, weight_decay=1e-6)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=0.001, weight_decay=1e-4)
     scheduler = ReduceLROnPlateau(optimizer, "min", patience=2, factor=0.1)
 
     epoch_train_loss = []
@@ -69,7 +71,7 @@ def train_model(train_loader, val_loader, n_epochs=40, use_wandb=False):
             # Calculate training accuracy
             input_predictions = model(input_batch)
 
-            # Calculating good/bad class
+            # Calculating valid/invalid class
             predicted_labels = torch.sigmoid(input_predictions) > 0.5
             all_train_targets.extend(target_labels_batch.cpu().numpy())
             all_train_predictions.extend(predicted_labels.cpu().numpy())
@@ -93,6 +95,7 @@ def train_model(train_loader, val_loader, n_epochs=40, use_wandb=False):
 
             # Iterate through the validation dataset
             for input_batch, target_labels_batch in val_loader:
+
                 input_batch = input_batch.to(device)
                 target_labels_batch = (
                     target_labels_batch.unsqueeze(1).float().to(device)
@@ -105,9 +108,12 @@ def train_model(train_loader, val_loader, n_epochs=40, use_wandb=False):
 
                 # Calculate vallidation F1 Score
                 predicted_labels = torch.sigmoid(input_predictions) > 0.5
+                
                 all_val_targets.extend(target_labels_batch.cpu().numpy())
                 all_val_predictions.extend(predicted_labels.cpu().numpy())
 
+            
+             
                 # Save misclassified images during the last epoch
                 if epoch == n_epochs - 1:
                     misclassified_imgs(input_batch, predicted_labels, target_labels_batch)
@@ -121,7 +127,7 @@ def train_model(train_loader, val_loader, n_epochs=40, use_wandb=False):
             
             # Compute confusion matrix
             conf_matrix = confusion_matrix(all_val_targets, all_val_predictions)
-            class_report = classification_report(all_val_targets, all_val_predictions, target_names=['fragmented', 'not fragmented'])
+            class_report = classification_report(all_val_targets, all_val_predictions, target_names=[class_1, other_imgs])
 
             print(
                 f"Epoch: {epoch+1}, Val Loss: {total_val_loss:.4f}, Val Accuracy: {val_accuracy*100:.4f}%, "
@@ -129,6 +135,52 @@ def train_model(train_loader, val_loader, n_epochs=40, use_wandb=False):
                 f"\nConfusion matrix:\n",conf_matrix, 
                 f"\n",class_report
             )
+            output_file = "scripts/training_results.txt"
+
+            if epoch == n_epochs - 1:
+                # Define the path to the file where you want to save the output
+
+                # Open the file in append mode to add content without overwriting
+                with open(output_file, "a") as f:
+                    # Write the formatted output to the file
+                    f.write(
+                        f"Epoch: {epoch+1}, Val Loss: {total_val_loss:.4f}, Val Accuracy: {val_accuracy*100:.4f}%, "
+                        f"Val F1 Score: {val_f1_score:.4f}, Val Precision Score: {precision:.4f}, Val Recall Score: {recall:.4f}, "
+                        f"\nConfusion matrix:\n{conf_matrix}\n"
+                        f"{class_report}\n\n"
+                    )
+
+
+                input_path = "scripts/"
+                train_class = ["train_classified"]
+                # Find final class_1 (invalid category) classified images
+                #train_class_dir = (create_output_directories(input_path, train_class))
+                class_1_imgs = []
+                not_class_1_imgs = []
+        
+                count = 0
+
+                # seperate class_1 and other images during the last epoch
+                for i in range(len(target_labels_batch)):
+                    # if it is invalid 
+                   
+                    img_path = str(val_data.imgs[i][0])
+                    # count += 1
+
+                    if predicted_labels[i] == False:
+                    
+                        #shutil.copy(img_path,"scripts/train_classified")
+                        class_1_imgs.append(img_path)
+
+                    else:
+                        not_class_1_imgs.append(img_path)
+
+
+                # print("COUNT: ",count)
+
+                misclassified_imgs(input_batch, predicted_labels, target_labels_batch)
+
+                
 
             epoch_val_loss.append(total_val_loss)
             epoch_val_acc.append(val_accuracy * 100)
@@ -163,32 +215,33 @@ def train_model(train_loader, val_loader, n_epochs=40, use_wandb=False):
     # Finish the wandb run
     if use_wandb:
         wandb.finish()
-    return model, epoch_train_loss, epoch_val_loss, epoch_train_acc, epoch_val_acc
+    return not_class_1_imgs
 
 
-def main():
+# def main():
 
-    # Parse command-line arguments
-    parser = argparse.ArgumentParser(description="Train a model with optional wandb logging")
-    parser.add_argument("--use_wandb", type=bool, default=False, help="Enable wandb logging")
-    args = parser.parse_args()
+    # # Parse command-line arguments
+    # parser = argparse.ArgumentParser(description="Train a model with optional wandb logging")
+    # parser.add_argument("--use_wandb", type=bool, default=False, help="Enable wandb logging")
+    # args = parser.parse_args()
     
-    # Define the directories containing the data
-    train_dir = "./dataset/data_splits/train"
-    val_dir = "./dataset/data_splits/val"
+    # # Define the directories containing the data
+    # train_dir = "./dataset/data_splits/train"
+    # val_dir = "./dataset/data_splits/val"
 
-    # Call the function to get the datasets
-    train_data, val_data = get_datasets(train_dir, val_dir)
+    # # Call the function to get the datasets
+    # train_data, val_data = get_datasets(train_dir, val_dir)
 
-    # Specify the batch size for the data loaders
-    batch_size = 64
+    # # Specify the batch size for the data loaders
+    # batch_size = 100
 
-    # Call the function to get the data loaders
-    train_loader, val_loader = get_data_loaders(train_data, val_data, batch_size)
+    # # Call the function to get the data loaders
+    # train_loader, val_loader = get_data_loaders(train_data, val_data, batch_size)
 
-    # Train the model and get the loss history
-    train_model(train_loader, val_loader, use_wandb=args.use_wandb)
+    # # Train the model and get the loss history
+    # train_model(train_loader, val_loader,"empty_imgs", "other_imgs", use_wandb=args.use_wandb)
 
 
-if __name__ == "__main__":
-    main()
+
+# if __name__ == "__main__":
+#     main()

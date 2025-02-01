@@ -3,131 +3,128 @@ import shutil
 from sklearn.model_selection import train_test_split
 import sys
 
+
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'data_processing')))
 from processing_helperFunctions import count_dir_imgs, create_output_directories
 
 
+def split_data(invalid_dir, valid_dir, output_dir, class_1_name, class_2_name, class_3_name, class_4_name,prev_category,not_class_1_imgs_arr):
 
-def split_data(input_dir, output_dir):
+
+    if len(prev_category) > 0:
+        if len(prev_category) == 1:
+            class_1_name = class_2_name
+        elif len(prev_category) == 2:
+            class_1_name = class_3_name
+        elif len(prev_category) == 3:
+            class_1_name = class_4_name
+            
     # Create output directories
     init_directories = ["train", "val", "test"]
-    train_test_val_directories = ["fragmented_imgs", "not_fragmented_imgs"]
+    train_test_val_directories = [class_1_name, "other_imgs"]
 
     train_path, val_path, test_path = create_output_directories(output_dir, init_directories)
 
-    fragmented_imgs_train_folder_path, not_class_imgs_train_folder_path = create_output_directories(train_path, train_test_val_directories)
-    fragmented_imgs_val_folder_path, not_class_imgs_val_folder_path = create_output_directories(val_path, train_test_val_directories)
-    fragmented_imgs_test_folder_path, not_class_imgs_test_folder_path = create_output_directories(test_path, train_test_val_directories)
+    class_1_train_folder_path, other_imgs_train_folder_path = create_output_directories(train_path, train_test_val_directories)
+    class_1_val_folder_path, other_imgs_val_folder_path = create_output_directories(val_path, train_test_val_directories)
+    class_1_test_folder_path, other_imgs_test_folder_path = create_output_directories(test_path, train_test_val_directories)
 
-    # Gather all image file names from fragmented_imgs and not_class_imgsdirectories
-    fragmented_imgs= [
-        f
-        for f in os.listdir(os.path.join(input_dir, "fragmented_imgs"))
-        if f.endswith(".jpg")
-    ]
+    # # Gather all image file names from each class
+    class_1_path = os.path.join(invalid_dir, class_1_name)
+    class_2_path = os.path.join(invalid_dir, class_2_name)
+    class_3_path = os.path.join(invalid_dir, class_3_name)
+    class_4_path = os.path.join(valid_dir, class_4_name)
 
+    class_1_imgs = [img for img in os.listdir(class_1_path) if os.path.isfile(os.path.join(class_1_path, img))]
+    class_2_imgs = [img for img in os.listdir(class_2_path) if os.path.isfile(os.path.join(class_2_path, img))]
+    class_3_imgs = [img for img in os.listdir(class_3_path) if os.path.isfile(os.path.join(class_3_path, img))]
+    class_4_imgs = [img for img in os.listdir(class_4_path) if os.path.isfile(os.path.join(class_4_path, img))]
 
-    #Gather all not_class images from the three subdirectories
-    not_class_subdirs = ["valid"]
-    not_class_imgs = []
-    for subdir in not_class_subdirs:
-        not_class_imgs.extend([
-            f
-            for f in os.listdir(os.path.join(input_dir, "not_class_imgs", subdir))
-            if f.endswith((".jpg", ".png", ".jpeg"))
-        ])
+    # Split and store images from the target classes into train, test, and val sets
+    class_1_train_imgs, class_1_temp_imgs = train_test_split(class_1_imgs, test_size=0.3, random_state=42)
+    class_1_val_imgs, class_1_test_imgs = train_test_split(class_1_temp_imgs, test_size=0.5, random_state=42)
 
-    # Combine validand not_class images into a single list
-    all_images = fragmented_imgs+ not_class_imgs
+    class_2_train_imgs, class_2_temp_imgs = train_test_split(class_2_imgs, test_size=0.3, random_state=42)
+    class_2_val_imgs, class_2_test_imgs = train_test_split(class_2_temp_imgs, test_size=0.5, random_state=42)
 
-    # Random split for train, validation, and test sets (70% train, 15% val, 15% test)
-    train_imgs, temp_imgs = train_test_split(
-        all_images, test_size=0.3, random_state=42
-    )
+    class_3_train_imgs, class_3_temp_imgs = train_test_split(class_3_imgs, test_size=0.3, random_state=42)
+    class_3_val_imgs, class_3_test_imgs = train_test_split(class_3_temp_imgs, test_size=0.5, random_state=42)
 
-    val_imgs, test_imgs = train_test_split(
-        temp_imgs, test_size=0.5, random_state=42
-    )
+    class_4_train_imgs, class_4_temp_imgs = train_test_split(class_4_imgs, test_size=0.3, random_state=42)
+    class_4_val_imgs, class_4_test_imgs = train_test_split(class_4_temp_imgs, test_size=0.5, random_state=42)
 
 
-    def copy_images(img_list, src_folder, dst_folder, subdirs=None):
-        for img in img_list:
-            src_path = None
-            if img in fragmented_imgs:
-                src_path = os.path.join(src_folder, "fragmented_imgs", img)
-            elif img in not_class_imgs and subdirs:
-                # Find which subdir the image belongs to
-                for subdir in subdirs:
-                    if img in os.listdir(os.path.join(src_folder, "not_class_imgs", subdir)):
-                        src_path = os.path.join(src_folder, "not_class_imgs", subdir, img)
-                        break
+    def copy_train_val_test_folders(train_val_test_img_category,folder_path,class_path):
+        for category,folder in zip(train_val_test_img_category,folder_path):
+            for img in category:
+                img_path = os.path.join(class_path, img)
+                dest_path = os.path.join(folder, img)
+                shutil.copyfile(img_path, dest_path)
 
-            if src_path and not os.path.exists(os.path.join(dst_folder, img)):
-                shutil.copyfile(src_path, os.path.join(dst_folder, img))
+    # initial data split 
+    #if len(prev_category) == 0:      
+    # copy class_1 images to the respective train, val, test folders
+    train_val_test_img_category =[class_1_train_imgs,class_1_val_imgs,class_1_test_imgs]
+    folder_path = [class_1_train_folder_path,class_1_val_folder_path,class_1_test_folder_path]
+    copy_train_val_test_folders(train_val_test_img_category,folder_path,class_1_path)
 
-   
-    # Copy training images
-    copy_images([img for img in train_imgs if img in fragmented_imgs], input_dir, fragmented_imgs_train_folder_path)
-    copy_images([img for img in train_imgs if img in not_class_imgs], input_dir, not_class_imgs_train_folder_path, not_class_subdirs)
+    # copy class_2 images to the respective train, val, test folders
+    train_val_test_img_category =[class_2_train_imgs,class_2_val_imgs,class_2_test_imgs]
+    folder_path = [other_imgs_train_folder_path,other_imgs_val_folder_path,other_imgs_test_folder_path]
+    copy_train_val_test_folders(train_val_test_img_category,folder_path,class_2_path)
 
-    # Copy validation images
-    copy_images([img for img in val_imgs if img in fragmented_imgs], input_dir, fragmented_imgs_val_folder_path)
-    copy_images([img for img in val_imgs if img in not_class_imgs], input_dir, not_class_imgs_val_folder_path, not_class_subdirs)
+    # copy class_3 images to the respective train, val, test folders
+    train_val_test_img_category =[class_3_train_imgs,class_3_val_imgs,class_3_test_imgs]
+    copy_train_val_test_folders(train_val_test_img_category,folder_path,class_3_path)
 
-    # Copy test images
-    copy_images([img for img in test_imgs if img in fragmented_imgs], input_dir, fragmented_imgs_test_folder_path)
-    copy_images([img for img in test_imgs if img in not_class_imgs], input_dir, not_class_imgs_test_folder_path, not_class_subdirs)
-
-
-    return (train_imgs, test_imgs, val_imgs,
-            fragmented_imgs_train_folder_path,  fragmented_imgs_val_folder_path,  fragmented_imgs_test_folder_path,
-            not_class_imgs_train_folder_path, not_class_imgs_val_folder_path, not_class_imgs_test_folder_path)
+    # copy class_4 images to the respective train, val, test folders
+    train_val_test_img_category =[class_4_train_imgs,class_4_val_imgs,class_4_test_imgs]
+    copy_train_val_test_folders(train_val_test_img_category,folder_path,class_4_path)
+    
+    
 
 
-def main():
+        #copy_train_val_test_folders(not_class_1_imgs_arr,folder_path,class_1_path)
+        
+
+
+    # go through the other validation folder
+    # if prev category is >= 1
+    # other validation images = anything the empty filter did not predict as 0 aka anything predicted as 1 
+    # go through other validation images and remove anything with blurry/current class_1 
+
+
+    return (class_1_train_folder_path, class_1_val_folder_path, class_1_test_folder_path,
+            other_imgs_train_folder_path, other_imgs_val_folder_path, other_imgs_test_folder_path)
+
+
+def main(): 
     #Define the directories containing the data
-    input_dir= "dataset/filtered_imgs/inempty_imgs/"
-    input_dir= "dataset/filtered_imgs/"
+    invalid_dir= "dataset/filtered_imgs/invalid_imgs/"
+    valid_dir = "dataset/filtered_imgs/"
+    
 
-    output_dir = "dataset/data_splits"
-    #empty_dir = "dataset/filtered_imgs/empty_imgs"
+    output_dir = "dataset/data_splits/"
 
     # Usage
     #rename_images_uniquely(valid_dir)
 
     # Get paths for different data splits
-    (train_imgs, test_imgs, val_imgs,
-            fragmented_imgs_train_folder_path,  fragmented_imgs_val_folder_path,  fragmented_imgs_test_folder_path,
-            not_class_imgs_train_folder_path, not_class_imgs_val_folder_path, not_class_imgs_test_folder_path) = split_data(input_dir, output_dir)
-
-    # Print the number of images in each split
-    print(f"\nNumber of Train Images: {len(train_imgs)}")
-    print(f"Number of Validation Images: {len(val_imgs)}")
-    print(f"Number of Test Images: {len(test_imgs)}\n")
+    (class_1_train_folder_path,  class_1_val_folder_path,  class_1_test_folder_path,
+            other_imgs_train_folder_path, other_imgs_val_folder_path, other_imgs_test_folder_path) = split_data(invalid_dir, valid_dir, output_dir, "empty_imgs", "blurry_imgs","fragmented_imgs","valid_imgs")
 
     # Count and print images in each directory
-    print(f"fragmented_imgsTrain Images: {count_dir_imgs(fragmented_imgs_train_folder_path)}")
-    print(f"fragmented_imgsfragmented_imgsation Images: {count_dir_imgs(fragmented_imgs_val_folder_path)}")
-    print(f"fragmented_imgsTest Images: {count_dir_imgs(fragmented_imgs_test_folder_path)}\n")
+    print(f"class_1 Train Images: {count_dir_imgs(class_1_train_folder_path)}")
+    print(f"class_1 Validation Images: {count_dir_imgs(class_1_val_folder_path)}")
+    print(f"class_1 Test Images: {count_dir_imgs(class_1_test_folder_path)}\n")
 
-    print(f"not_class_imgsTrain Images: {count_dir_imgs(not_class_imgs_train_folder_path)}")
-    print(f"not_class_imgsValidation Images: {count_dir_imgs(not_class_imgs_val_folder_path)}")
-    print(f"not_class_imgsTest Images: {count_dir_imgs(not_class_imgs_test_folder_path)}\n")
-
-
-
-    blur_dir = "dataset/filtered_imgs/invalid_imgs/uncropped_blurry_imgs"
-    empty_dir = "dataset/filtered_imgs/invalid_imgs/empty_imgs"
-    frag_dir = "dataset/filtered_imgs/invalid_imgs/fragmented_imgs"
-    valid_dir = "dataset/filtered_imgs/valid"
-
-    print("Blurry images",count_dir_imgs(blur_dir))
-    print("Empty images",count_dir_imgs(empty_dir))
-    print("Fragmented images",count_dir_imgs(frag_dir))
-    print("Valid images ",count_dir_imgs(valid_dir))
+    print(f"other_imgs Train Images: {count_dir_imgs(other_imgs_train_folder_path)}")
+    print(f"other_imgs Validation Images: {count_dir_imgs(other_imgs_val_folder_path)}")
+    print(f"other_imgs Test Images: {count_dir_imgs(other_imgs_test_folder_path)}\n")
 
 
     
 
 if __name__ == "__main__":
     main()
+

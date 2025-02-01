@@ -11,7 +11,7 @@ from processing_helperFunctions import create_output_directories
 def split_data(valid_dir, invalid_dir, output_dir):
     # Create output directories
     init_directories = ["train", "val", "test"]
-    train_test_val_directories = ["valid", "empty_imgs", "fragmented_imgs", "uncropped_blurry_imgs"]
+    train_test_val_directories = ["valid_imgs", "empty_imgs", "fragmented_imgs", "blurry_imgs"]
 
     train_path, val_path, test_path = create_output_directories(output_dir, init_directories)
 
@@ -22,13 +22,13 @@ def split_data(valid_dir, invalid_dir, output_dir):
     # Gather all image file names from valid and invalid_imgsdirectories
     valid= [
         f
-        for f in os.listdir(os.path.join(valid_dir, "valid"))
+        for f in os.listdir(os.path.join(valid_dir, "valid_imgs"))
         if f.endswith(".jpg")
     ]
 
-    uncropped_blurry_imgs= [
+    blurry_imgs= [
         f
-        for f in os.listdir(os.path.join(invalid_dir, "uncropped_blurry_imgs"))
+        for f in os.listdir(os.path.join(invalid_dir, "blurry_imgs"))
         if f.endswith(".jpg")
     ]
     empty_imgs= [
@@ -44,7 +44,7 @@ def split_data(valid_dir, invalid_dir, output_dir):
 
 
     # Combine validand invalid images into a single list
-    all_images = valid+ empty_imgs+fragmented_imgs+uncropped_blurry_imgs
+    all_images = valid+ empty_imgs+fragmented_imgs+blurry_imgs
     print(len(all_images))
 
     # Random split for train, validation, and test sets (70% train, 15% val, 15% test)
@@ -85,21 +85,21 @@ def split_data(valid_dir, invalid_dir, output_dir):
 
     #Copy training images
     copy_images([img for img in train_imgs if img in fragmented_imgs], os.path.join(invalid_dir, "fragmented_imgs"), frag_imgs_train_folder_path)
-    copy_images([img for img in train_imgs if img in uncropped_blurry_imgs], os.path.join(invalid_dir, "uncropped_blurry_imgs"), blur_imgs_train_folder_path)
+    copy_images([img for img in train_imgs if img in blurry_imgs], os.path.join(invalid_dir, "blurry_imgs"), blur_imgs_train_folder_path)
     copy_images([img for img in train_imgs if img in empty_imgs], os.path.join(invalid_dir, "empty_imgs"), empty_imgs_train_folder_path)
-    copy_images([img for img in train_imgs if img in valid], os.path.join(valid_dir, "valid"), valid_train_folder_path)
+    copy_images([img for img in train_imgs if img in valid], os.path.join(valid_dir, "valid_imgs"), valid_train_folder_path)
 
     # Copy validation images
     copy_images([img for img in val_imgs if img in fragmented_imgs], os.path.join(invalid_dir, "fragmented_imgs"), frag_imgs_val_folder_path)
-    copy_images([img for img in val_imgs if img in uncropped_blurry_imgs], os.path.join(invalid_dir, "uncropped_blurry_imgs"), blur_imgs_val_folder_path)
+    copy_images([img for img in val_imgs if img in blurry_imgs], os.path.join(invalid_dir, "blurry_imgs"), blur_imgs_val_folder_path)
     copy_images([img for img in val_imgs if img in empty_imgs], os.path.join(invalid_dir, "empty_imgs"), empty_imgs_val_folder_path)
-    copy_images([img for img in val_imgs if img in valid], os.path.join(valid_dir, "valid"), valid_val_folder_path)
+    copy_images([img for img in val_imgs if img in valid], os.path.join(valid_dir, "valid_imgs"), valid_val_folder_path)
 
     # Copy test images
     copy_images([img for img in test_imgs if img in fragmented_imgs], os.path.join(invalid_dir, "fragmented_imgs"), frag_imgs_test_folder_path)
-    copy_images([img for img in test_imgs if img in uncropped_blurry_imgs], os.path.join(invalid_dir, "uncropped_blurry_imgs"), blur_imgs_test_folder_path)
+    copy_images([img for img in test_imgs if img in blurry_imgs], os.path.join(invalid_dir, "blurry_imgs"), blur_imgs_test_folder_path)
     copy_images([img for img in test_imgs if img in empty_imgs], os.path.join(invalid_dir, "empty_imgs"), empty_imgs_test_folder_path)
-    copy_images([img for img in test_imgs if img in valid], os.path.join(valid_dir, "valid"), valid_test_folder_path)
+    copy_images([img for img in test_imgs if img in valid], os.path.join(valid_dir, "valid_imgs"), valid_test_folder_path)
 
 
 
@@ -158,11 +158,11 @@ def main():
 
 
 
-    blur_dir = "dataset/filtered_imgs/invalid_imgs/uncropped_blurry_imgs"
+    blur_dir = "dataset/filtered_imgs/invalid_imgs/blurry_imgs"
     empty_dir = "dataset/filtered_imgs/invalid_imgs/empty_imgs"
     frag_dir = "dataset/filtered_imgs/invalid_imgs/fragmented_imgs"
 
-    valid_dir = "dataset/filtered_imgs/valid"
+    valid_dir = "dataset/filtered_imgs/valid_imgs"
 
     print("Blurry images",count_dir_imgs(blur_dir))
     print("Empty images",count_dir_imgs(empty_dir))

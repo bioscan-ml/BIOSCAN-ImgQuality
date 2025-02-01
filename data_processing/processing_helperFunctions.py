@@ -64,7 +64,6 @@ def move_directory(source, dest):
 def create_output_directories(output_dir,directories):
 
     updated_arr = []
-    #updated_map = {}
 
     for dir_name in directories:
         # Construct the full path

@@ -21,7 +21,7 @@ sys.path.append(
 from dataloaders import get_data_loaders, get_datasets
 
 
-def train_model(train_loader, val_loader, n_epochs=40, n_classes=4, use_wandb=False):
+def train_model(train_loader, val_loader, n_epochs=4, n_classes=4, use_wandb=False):
     # Initialize the model, loss, optimizer, and training step function
     model, device = initialize_model(n_classes=n_classes)  # Modify initialize_model to accept n_classes
     loss_fn = get_loss_fn()

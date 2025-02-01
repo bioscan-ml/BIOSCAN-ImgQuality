@@ -1,0 +1,48 @@
+********************************empty_imgs results**********************************************
+
+Epoch: 10, Val Loss: 0.0922, Val Accuracy: 95.7831%, Val F1 Score: 0.9710, Val Precision Score: 0.9512, Val Recall Score: 0.9915, 
+Confusion matrix:
+[[ 42   6]
+ [  1 117]]
+              precision    recall  f1-score   support
+
+  empty_imgs       0.98      0.88      0.92        48
+  other_imgs       0.95      0.99      0.97       118
+
+    accuracy                           0.96       166
+   macro avg       0.96      0.93      0.95       166
+weighted avg       0.96      0.96      0.96       166
+
+
+********************************blurry_imgs results**********************************************
+
+Epoch: 10, Val Loss: 0.1771, Val Accuracy: 88.7218%, Val F1 Score: 0.9388, Val Precision Score: 0.9055, Val Recall Score: 0.9746, 
+Confusion matrix:
+[[  3  12]
+ [  3 115]]
+              precision    recall  f1-score   support
+
+ blurry_imgs       0.50      0.20      0.29        15
+  other_imgs       0.91      0.97      0.94       118
+
+    accuracy                           0.89       133
+   macro avg       0.70      0.59      0.61       133
+weighted avg       0.86      0.89      0.87       133
+
+
+********************************fragmented_imgs results**********************************************
+
+Epoch: 10, Val Loss: 0.2441, Val Accuracy: 91.1504%, Val F1 Score: 0.9533, Val Precision Score: 0.9189, Val Recall Score: 0.9903, 
+Confusion matrix:
+[[  1   9]
+ [  1 102]]
+                 precision    recall  f1-score   support
+
+fragmented_imgs       0.50      0.10      0.17        10
+     other_imgs       0.92      0.99      0.95       103
+
+       accuracy                           0.91       113
+      macro avg       0.71      0.55      0.56       113
+   weighted avg       0.88      0.91      0.88       113
+
+
