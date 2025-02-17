@@ -107,7 +107,7 @@ def main():
     output_dir = "dataset/data_splits/"
 
     # Usage
-    #rename_images_uniquely(valid_dir)
+    #rename_images_uniquely(valid_dir)   
 
     # Get paths for different data splits
     (class_1_train_folder_path,  class_1_val_folder_path,  class_1_test_folder_path,
