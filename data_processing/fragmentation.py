@@ -1,7 +1,7 @@
 import os
 import shutil
 import cv2
-from processing_helperFunctions import load_annotations, save_annotations, move_directory, create_output_directories
+from utils.helper_functions import load_annotations, save_annotations, move_directory, create_output_directories
 
 # Detects edges in an image using Canny edge detection.
 def detect_edges(image_path, threshold1=100, threshold2=150):

@@ -1,7 +1,9 @@
 import os
 import shutil
 from PIL import Image
-from processing_helperFunctions import load_annotations, save_annotations, create_output_directories
+import sys
+
+from helper_functions import load_annotations, save_annotations, create_output_directories
 
 
 # Crop image, store in respective directories, map cropped image to original
@@ -56,7 +58,6 @@ def process_image(input_dir,output_dir,directories):
         coco_annotation_dict["annotations"],
     )
 
-
     # Create directories for image storage
     cropped_img_dir, empty_img_dir = create_output_directories(output_dir,directories)
     
@@ -90,9 +91,21 @@ def process_image(input_dir,output_dir,directories):
 
 if __name__ == "__main__":
 
-    input_dir = "dataset/failed_crop_subset"
-    output_dir = "dataset/filtered_imgs/invalid_imgs"
 
-    directories= ["cropped_imgs","empty_imgs"]
+    import os
 
-    process_image(input_dir,output_dir,directories)
+    input_dir = "dataset/"
+    file_name = "data_splits"
+    annotation_path = os.path.abspath(os.path.join(input_dir, file_name))
+
+    print(f"Expected path: {annotation_path}")
+    print(f"Exists: {os.path.exists(annotation_path)}")
+
+    # INPUT_DIR = os.path.abspath("dataset/failed_crop_subset/")
+
+    # output_dir = "dataset/filtered_imgs/invalid_imgs"
+
+    # directories= ["cropped_imgs","empty_imgs"]
+
+    # process_image(INPUT_DIR,output_dir,directories)
+

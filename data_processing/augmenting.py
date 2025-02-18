@@ -6,7 +6,7 @@ from PIL import Image
 import numpy as np
 import sys
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'data_processing')))
-from processing_helperFunctions import create_output_directories, load_annotations, count_dir_imgs, get_directory_specific_annotations, randomly_select_copy_images, save_annotations, rename_dir_files
+from utils.helper_functions import create_output_directories, load_annotations, count_dir_imgs, get_directory_specific_annotations, randomly_select_copy_images, save_annotations, rename_dir_files
 from fragmentation import detect_edges,too_close_to_edge
 
 
@@ -127,46 +127,46 @@ def rename_files(input_dir):
 
 
 
-def main():
+# def main():
 
-    annotation_dir = "dataset/failed_crop_subset"
-    valid_dir = "dataset/filtered_imgs/valid"
-    output_dir = "dataset/augmented/"
-    augmented_blur_dir = "dataset/augmented/aug_blur"
-    augmented_frag_dir= "dataset/augmented/aug_frag"
+#     annotation_dir = "dataset/failed_crop_subset"
+#     valid_dir = "dataset/filtered_imgs/valid"
+#     output_dir = "dataset/augmented/"
+#     augmented_blur_dir = "dataset/augmented/aug_blur"
+#     augmented_frag_dir= "dataset/augmented/aug_frag"
 
-    directories = ["aug_blur", "aug_frag"]
+#     directories = ["aug_blur", "aug_frag"]
 
-    # rename the valid image files so they are not confused with the augmented files 
-    #(valid_dir,"valid_")
-
-
-    aug_blur_dir,aug_frag_dir  = create_output_directories(output_dir, directories)
-
-    coco_annotation_dict = load_annotations(annotation_dir, "coco_annotations_processed.json")
-    val_img_annotations = get_directory_specific_annotations(coco_annotation_dict, valid_dir)
-    save_annotations(val_img_annotations,valid_dir, "valid_imgs_annotations.json")
+#     # rename the valid image files so they are not confused with the augmented files 
+#     #(valid_dir,"valid_")
 
 
-    margin = 75
-    num_images_to_select = 100
-    process_images(valid_dir, aug_frag_dir, val_img_annotations, margin)
-    crop_to_fragment(aug_frag_dir, crop_margin=10)
+#     aug_blur_dir,aug_frag_dir  = create_output_directories(output_dir, directories)
+
+#     coco_annotation_dict = load_annotations(annotation_dir, "coco_annotations_processed.json")
+#     val_img_annotations = get_directory_specific_annotations(coco_annotation_dict, valid_dir)
+#     save_annotations(val_img_annotations,valid_dir, "valid_imgs_annotations.json")
 
 
-    if len(os.listdir(aug_blur_dir)) == 0:
-        # Process and blur images
-        augment_to_blurry(valid_dir, aug_blur_dir, num_images_to_select)
-        #copy_from_one_dir_to_another(destination_directory, uncropped_blurry_directory)
-        print("Number of blurry images: ", count_dir_imgs(aug_blur_dir))
-    else:
-        print("Number of blurry images: ", count_dir_imgs(aug_blur_dir))
-    rename_files(augmented_blur_dir)
-    rename_files(augmented_frag_dir)
+#     margin = 75
+#     num_images_to_select = 100
+#     process_images(valid_dir, aug_frag_dir, val_img_annotations, margin)
+#     crop_to_fragment(aug_frag_dir, crop_margin=10)
+
+
+#     if len(os.listdir(aug_blur_dir)) == 0:
+#         # Process and blur images
+#         augment_to_blurry(valid_dir, aug_blur_dir, num_images_to_select)
+#         #copy_from_one_dir_to_another(destination_directory, uncropped_blurry_directory)
+#         print("Number of blurry images: ", count_dir_imgs(aug_blur_dir))
+#     else:
+#         print("Number of blurry images: ", count_dir_imgs(aug_blur_dir))
+#     rename_files(augmented_blur_dir)
+#     rename_files(augmented_frag_dir)
 
 
     
     
 
-if __name__ == "__main__":
-    main()
+# if __name__ == "__main__":
+#     main()

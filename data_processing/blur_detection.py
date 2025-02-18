@@ -1,7 +1,7 @@
 import os
 import shutil
 import cv2
-from processing_helperFunctions import load_annotations,save_annotations,delete_directory,create_output_directories
+from utils.helper_functions import load_annotations,save_annotations,delete_directory,create_output_directories
 
 """
 NOTE:
