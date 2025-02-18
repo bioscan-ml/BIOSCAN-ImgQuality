@@ -37,7 +37,7 @@ The dataset has been annotated to include bounding boxes identifying objects. Ev
 - Blurry resolution
 - Fragmented (ie: majority of the image is cut off, only a wing/leg depicted, etc)
 
-![Bad Images](./readme_images/bad_imgs.png)
+![Bad Images](./readme_images/bad_imgs.png) 
 
 ## iii) Data Preprocessing Pipeline
 ![Sample Dataset](./readme_images/data_preprocessing.png)
