@@ -2,6 +2,7 @@ import os
 import shutil
 from sklearn.model_selection import train_test_split
 import sys
+import sys
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'utils')))
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
@@ -9,7 +10,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..',
 from utils.helper_functions import count_dir_imgs, create_output_directories
 
 
-def split_data(invalid_dir, valid_dir, output_dir, class_1_name, class_2_name, class_3_name, class_4_name,prev_category,not_class_1_imgs_arr):
+def split_data(invalid_dir, valid_dir, output_dir, class_1_name, class_2_name, class_3_name, class_4_name,prev_category):
 
 
     if len(prev_category) > 0:

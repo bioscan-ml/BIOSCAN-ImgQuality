@@ -8,6 +8,8 @@ sys.path.append('scripts/')
 from data_split_binary import split_data
 from utils.helper_functions import count_dir_imgs, create_output_directories, delete_directory
 from training_helperFunctions import add_class_1_imgs
+from dataloaders import get_data_loaders, get_datasets
+from pipelined_training import train_model
 
 import argparse
 sys.path.append("data_processing/")
@@ -49,8 +51,7 @@ def main():
         print(f"other_imgs Test Images: {count_dir_imgs(other_imgs_test_folder_path)}\n")
 
 
-        from dataloaders import get_data_loaders, get_datasets
-        from training import train_model
+       
 
 
         # Parse command-line arguments

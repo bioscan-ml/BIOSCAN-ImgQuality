@@ -15,14 +15,14 @@ def main():
 
     MAPPING_DIR = "dataset/filtered_imgs/invalid_imgs/cropped_imgs"
     threshold = 60.0
-    directories = ["uncropped_blurry_imgs", "uncropped_clear_imgs"]
+    directories = ["blurry_imgs", "uncropped_clear_imgs"]
 
     # blur detection
     load_and_process_data(MAPPING_DIR, INPUT_DIR, OUTPUT_DIR, threshold, directories)
 
     # fragmentation detection
     INPUT_DIR = "dataset/filtered_imgs/invalid_imgs/uncropped_clear_imgs"
-    FRAGMENTATION_DIR = "dataset/filtered_imgs/fragmented_imgs"
+    FRAGMENTATION_DIR = "dataset/filtered_imgs/invalid_imgs"
     VALID_DIR = "dataset/filtered_imgs/valid_imgs"
     directories = ["fragmented_imgs"]  # Make sure this is a list
     margin = 50

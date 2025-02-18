@@ -69,15 +69,6 @@ def get_loss_fn(class_weights=None):
         return torch.nn.BCEWithLogitsLoss()
 
 
-import os
-import torch
-import torchvision.transforms as T
-from PIL import Image
-
-
-
-
-
 def filter_out_class_1_imgs(input_batch, predicted_labels, target_labels):
     # misclassified_dir = "filtered_other_imgs"
     # os.makedirs(misclassified_dir, exist_ok=True)
