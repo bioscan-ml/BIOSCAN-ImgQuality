@@ -6,7 +6,7 @@ import sys
 sys.path.append('data_processing')
 sys.path.append('scripts/')
 from data_split_binary import split_data
-from processing_helperFunctions import count_dir_imgs, create_output_directories, delete_directory
+from utils.helper_functions import count_dir_imgs, create_output_directories, delete_directory
 from training_helperFunctions import add_class_1_imgs
 
 import argparse

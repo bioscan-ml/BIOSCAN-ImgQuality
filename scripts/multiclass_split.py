@@ -4,7 +4,7 @@ from sklearn.model_selection import train_test_split
 import sys
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'data_processing')))
-from processing_helperFunctions import create_output_directories
+from utils.helper_functions import create_output_directories
 
 
 

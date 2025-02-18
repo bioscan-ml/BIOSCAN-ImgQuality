@@ -39,13 +39,7 @@ def get_directory_specific_annotations(coco_annotation_dict, destination_directo
 
 # Load image annotations
 def load_annotations(input_dir, file_name):
-    """Load COCO annotations from a JSON file with error handling."""
-    annotation_path = os.path.join(input_dir, file_name)
-
-    if not os.path.exists(annotation_path):
-        raise FileNotFoundError(f"Error: Annotation file not found at {annotation_path}")
-
-    with open(annotation_path, "r") as f:
+    with open(os.path.join(input_dir, file_name)) as f:
         return json.load(f)
 
 
@@ -61,7 +55,8 @@ def delete_directory(path):
 
 
 def move_directory(source, dest):
-    shutil.move(source, dest)
+    if not os.path.exists(dest):
+        shutil.move(source, dest)
 
 
 # Creates directories for storing image classes

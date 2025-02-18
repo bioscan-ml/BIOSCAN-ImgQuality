@@ -2,10 +2,11 @@ import os
 import shutil
 from sklearn.model_selection import train_test_split
 import sys
-
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'utils')))
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'data_processing')))
-from processing_helperFunctions import count_dir_imgs, create_output_directories
+from utils.helper_functions import count_dir_imgs, create_output_directories
 
 
 def split_data(invalid_dir, valid_dir, output_dir, class_1_name, class_2_name, class_3_name, class_4_name,prev_category,not_class_1_imgs_arr):
@@ -81,17 +82,6 @@ def split_data(invalid_dir, valid_dir, output_dir, class_1_name, class_2_name, c
     train_val_test_img_category =[class_4_train_imgs,class_4_val_imgs,class_4_test_imgs]
     copy_train_val_test_folders(train_val_test_img_category,folder_path,class_4_path)
     
-    
-
-
-        #copy_train_val_test_folders(not_class_1_imgs_arr,folder_path,class_1_path)
-        
-
-
-    # go through the other validation folder
-    # if prev category is >= 1
-    # other validation images = anything the empty filter did not predict as 0 aka anything predicted as 1 
-    # go through other validation images and remove anything with blurry/current class_1 
 
 
     return (class_1_train_folder_path, class_1_val_folder_path, class_1_test_folder_path,

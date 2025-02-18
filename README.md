@@ -6,7 +6,7 @@ A specialized image filtering tool that categorizes images into 'good' and 'bad'
 
 
 # Overview 
-![Overview](./images/overview.png)
+![Overview](./readme_images/overview.png)
 
 The image filtering tool leverages a pre-trained ResNet-18 CNN to automatically classify images as "good" or "bad" based on bounding box accuracy, resolution, and fragmentation. By automating the annotation process, it enhances efficiency and consistency in large-scale datasets, minimizing manual labeling. This ensures dataset integrity by filtering out invalid images, which is crucial for training high-quality machine learning models. ResNet-18’s proven robustness guarantees precise classification, making this tool indispensable for streamlined data preparation and reliable model performance.
 <br><br>
@@ -17,7 +17,7 @@ The image filtering tool leverages a pre-trained ResNet-18 CNN to automatically 
 The filtering tool has been trained on 1172 images from the "failed crop dataset" subset from Bioscan-1M, focusing on images that failed initial cropping attempts. This allows us to tackle the most challenging instances where our current image processing pipeline may struggle, whether due to genuine quality issues or processing failures. Some images may be easily identifiable while others may be of poor quality. Integrating this dataset aims to improve the overall performance and accuracy of our image processing system, ensuring robustness across diverse image types and conditions. 
 
 **Failed crop dataset - subset of images** <br>
-![Failed crop subset](./images/sample_dataset.png)
+![Failed crop subset](./readme_images/sample_dataset.png)
 
 ## i) Annotations 
 The dataset has been annotated to include bounding boxes identifying objects. Every image containing any object, regardless of its quality, size, or type, is annotated with a bounding box. Only completely empty dish images are not annotated with a bounding box. 
@@ -30,17 +30,17 @@ The dataset has been annotated to include bounding boxes identifying objects. Ev
 - Clear resolution 
 - Whole/not fragmented
 
-![Good Images](./images/good_imgs.png)
+![Good Images](./readme_images/good_imgs.png)
 
 **Bad** images are classifed as having **any** of the following characteristics:
 - Unbounded objects (image without a bounded object) 
 - Blurry resolution
 - Fragmented (ie: majority of the image is cut off, only a wing/leg depicted, etc)
 
-![Bad Images](./images/bad_imgs.png)
+![Bad Images](./readme_images/bad_imgs.png)
 
 ## iii) Data Preprocessing Pipeline
-![Sample Dataset](./images/data_preprocessing.png)
+![Sample Dataset](./readme_images/data_preprocessing.png)
 
 The dataset initially consisted of mixed "good" and "bad" images. The images were processed through the following steps:
 
@@ -71,7 +71,7 @@ The ResNet-18 CNN, pretrained on the ImageNet dataset was used for binary classi
 ## i) Performance 
 The model demonstrates robust performance, achieving high accuracy and F1 scores (approximately 90% each) with correspondingly low losses for both the training and validation splits, indicating effective learning and reliable real-world performance.
 
-![Performance](./images/performance.png)
+![Performance](./readme_images/performance.png)
 
 <br>
 

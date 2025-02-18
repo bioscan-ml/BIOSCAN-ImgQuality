@@ -11,7 +11,7 @@ import argparse
 from training_helperFunctions import misclassified_imgs
 
 from multiclass_training_helper_funcs import misclassified_imgs
-from processing_helperFunctions import create_output_directories
+from utils.helper_functions import create_output_directories
 from training_helperFunctions import (
     filter_out_class_1_imgs,
     initialize_model,
