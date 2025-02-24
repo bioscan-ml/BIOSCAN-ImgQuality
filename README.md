@@ -30,14 +30,14 @@ The dataset has been annotated to include bounding boxes identifying objects. Ev
 - Clear resolution 
 - Whole/not fragmented
 
-![Good Images](./readme_images/good_imgs.png)
+![Good Images](./readme_images/valid_imgs.png)
 
 **Bad** images are classifed as having **any** of the following characteristics:
 - Unbounded objects (image without a bounded object) 
 - Blurry resolution
 - Fragmented (ie: majority of the image is cut off, only a wing/leg depicted, etc)
 
-![Bad Images](./readme_images/bad_imgs.png) 
+![Bad Images](./readme_images/invalid_imgs.png) 
 
 ## iii) Data Preprocessing Pipeline
 ![Sample Dataset](./readme_images/data_preprocessing.png)

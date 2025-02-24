@@ -2,7 +2,6 @@ Visualizations/
 scripts/__pycache__/
 scripts/__init__
 .vscode 
-requirements.txt
 wandb/
 data_processing/__pycache__
 data_processing/__init__.py

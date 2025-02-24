@@ -1,19 +1,13 @@
 import os
-import shutil
 import sys
 
-
-sys.path.append('data_processing')
-sys.path.append('scripts/')
-from data_split_binary import split_data
-from utils.helper_functions import count_dir_imgs, create_output_directories, delete_directory
-from training_helperFunctions import add_class_1_imgs
-from dataloaders import get_data_loaders, get_datasets
-from pipelined_training import train_model
-
 import argparse
-sys.path.append("data_processing/")
-sys.path.append("scripts/")
+sys.path.append('data_processing')
+sys.path.append('models/')
+from data_splits import binary_split_data
+from utils.helper_functions import count_dir_imgs, delete_directory
+from dataloaders import get_data_loaders, get_datasets
+from models.pipelined_training import train_model
 
 
 def main(): 
@@ -39,7 +33,7 @@ def main():
     for category in invalid_categories:
         # Get paths for different data splits
         (class_1_train_folder_path,  class_1_val_folder_path,  class_1_test_folder_path,
-                other_imgs_train_folder_path, other_imgs_val_folder_path, other_imgs_test_folder_path) = split_data(invalid_dir, valid_dir, output_dir,"empty_imgs","blurry_imgs","fragmented_imgs","valid_imgs",prev_category)
+                other_imgs_train_folder_path, other_imgs_val_folder_path, other_imgs_test_folder_path) = binary_split_data(invalid_dir, valid_dir, output_dir,"empty_imgs","blurry_imgs","fragmented_imgs","valid_imgs",prev_category)
 
 
         print(f"{category} Train Images: {count_dir_imgs(class_1_train_folder_path)}")

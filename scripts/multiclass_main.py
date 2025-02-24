@@ -4,12 +4,13 @@ import sys
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'utils')))
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'data_processing')))
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'scripts')))
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-from multiclass_training import train_model
-
+from models.multiclass_training import train_model
 from dataloaders import get_data_loaders, get_datasets
-from multiclass_data_split import split_data
+from data_splits import multiclass_split_data
 from utils.helper_functions import count_dir_imgs, delete_directory
 
 def main():
@@ -29,7 +30,7 @@ def main():
             valid_train_folder_path,  valid_val_folder_path,  valid_test_folder_path,
             empty_imgs_train_folder_path, empty_imgs_val_folder_path, empty_imgs_test_folder_path,
             blur_imgs_train_folder_path, blur_imgs_val_folder_path, blur_imgs_test_folder_path,
-            frag_imgs_train_folder_path, frag_imgs_val_folder_path, frag_imgs_test_folder_path) = split_data(valid_dir,invalid_dir, output_dir)
+            frag_imgs_train_folder_path, frag_imgs_val_folder_path, frag_imgs_test_folder_path) = multiclass_split_data(valid_dir,invalid_dir, output_dir)
 
     # Print the number of images in each split
     print(f"\nNumber of Train Images: {len(train_imgs)}")
