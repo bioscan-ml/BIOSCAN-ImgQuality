@@ -10,11 +10,10 @@ import argparse
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'utils')))
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
-
-from multiclass_training_helper_funcs import misclassified_imgs
+from models.training_helperFunctions import misclassified_imgs
 from training_helperFunctions import (
-    initialize_model,
-    get_loss_fn,
+    initialize_binary_model,
+    get_binary_loss_fn,
     train_step
 )
 
@@ -27,8 +26,8 @@ from dataloaders import get_data_loaders, get_datasets
 
 def train_model(train_loader, val_loader, n_epochs=1, use_wandb=False):
     # Initialize the model,loss, optimizer,and training step function
-    model, device = initialize_model()
-    loss_fn = get_loss_fn()
+    model, device = initialize_binary_model()
+    loss_fn = get_binary_loss_fn()
     optimizer = torch.optim.AdamW(model.parameters(), lr=0.001, weight_decay=1e-6)
     scheduler = ReduceLROnPlateau(optimizer, "min", patience=2, factor=0.1)
 
@@ -130,6 +129,19 @@ def train_model(train_loader, val_loader, n_epochs=1, use_wandb=False):
                 f"\nConfusion matrix:\n",conf_matrix, 
                 f"\n",class_report
             )
+            output_file = "scripts/training_results.txt"
+            if epoch == n_epochs - 1:
+                # Define the path to the file where you want to save the output
+
+                # Open the file in append mode to add content without overwriting
+                with open(output_file, "a") as f:
+                    # Write the formatted output to the file
+                    f.write(
+                        f"Epoch: {epoch+1}, Val Loss: {total_val_loss:.4f}, Val Accuracy: {val_accuracy*100:.4f}%, "
+                        f"Val F1 Score: {val_f1_score:.4f}, Val Precision Score: {precision:.4f}, Val Recall Score: {recall:.4f}, "
+                        f"\nConfusion matrix:\n{conf_matrix}\n"
+                        f"{class_report}\n\n"
+                    )
 
             epoch_val_loss.append(total_val_loss)
             epoch_val_acc.append(val_accuracy * 100)

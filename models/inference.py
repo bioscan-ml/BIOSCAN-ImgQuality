@@ -13,7 +13,7 @@ from glob import glob
 sys.path.append(
     os.path.abspath(os.path.join(os.path.dirname(__file__), "../data_processing"))
 )
-from scripts.dataloaders import get_datasets
+from data_processing.dataloaders import get_datasets
 from training_helperFunctions import initialize_model
 
 

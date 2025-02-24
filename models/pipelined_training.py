@@ -10,12 +10,11 @@ from torch.optim.lr_scheduler import ReduceLROnPlateau
 import argparse
 from training_helperFunctions import misclassified_imgs
 
-from multiclass_training_helper_funcs import misclassified_imgs
-from utils.helper_functions import create_output_directories
+from models.training_helperFunctions import misclassified_imgs
 from training_helperFunctions import (
     filter_out_class_1_imgs,
-    initialize_model,
-    get_loss_fn,
+    initialize_binary_model,
+    get_binary_loss_fn,
     train_step
 )
 
@@ -26,10 +25,10 @@ sys.path.append(
 from dataloaders import get_data_loaders, get_datasets
 
 
-def train_model(train_loader, val_loader, class_1, val_dir, other_imgs, val_data, n_epochs=10, use_wandb=False):
+def train_model(train_loader, val_loader, class_1, val_dir, other_imgs, val_data, n_epochs=1, use_wandb=False):
     # Initialize the model,loss, optimizer,and training step function
-    model, device = initialize_model()
-    loss_fn = get_loss_fn()
+    model, device = initialize_binary_model()
+    loss_fn = get_binary_loss_fn()
     optimizer = torch.optim.AdamW(model.parameters(), lr=0.001, weight_decay=1e-4)
     scheduler = ReduceLROnPlateau(optimizer, "min", patience=2, factor=0.1)
 

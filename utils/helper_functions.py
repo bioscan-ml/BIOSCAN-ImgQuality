@@ -182,3 +182,12 @@ def rename_dir_files(input_dir, prefix):
 
             # Rename the file
             os.rename(original_file, new_file_path)
+
+
+def main():
+    input_dir = "dataset/filtered_imgs/invalid_imgs/fragmented_imgs"
+    output_dir = "dataset/filtered_imgs/valid_imgs"
+    # remove_duplicate_files_in_dirs(input_dir, output_dir)
+
+if __name__ == "__main__":
+    main()

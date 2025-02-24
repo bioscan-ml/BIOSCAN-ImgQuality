@@ -1,2 +1,64 @@
 ********************************empty_imgs results**********************************************
 
+Epoch: 1, Val Loss: 0.3023, Val Accuracy: 83.1461%, Val F1 Score: 0.8966, Val Precision Score: 0.8125, Val Recall Score: 1.0000, 
+Confusion matrix:
+[[ 18  30]
+ [  0 130]]
+              precision    recall  f1-score   support
+
+invalid_imgs       1.00      0.38      0.55        48
+  valid_imgs       0.81      1.00      0.90       130
+
+    accuracy                           0.83       178
+   macro avg       0.91      0.69      0.72       178
+weighted avg       0.86      0.83      0.80       178
+
+
+********************************blurry_imgs results**********************************************
+
+Epoch: 1, Val Loss: 0.2561, Val Accuracy: 89.3258%, Val F1 Score: 0.9408, Val Precision Score: 0.8882, Val Recall Score: 1.0000, 
+Confusion matrix:
+[[  8  19]
+ [  0 151]]
+              precision    recall  f1-score   support
+
+invalid_imgs       1.00      0.30      0.46        27
+  valid_imgs       0.89      1.00      0.94       151
+
+    accuracy                           0.89       178
+   macro avg       0.94      0.65      0.70       178
+weighted avg       0.91      0.89      0.87       178
+
+
+********************************fragmented_imgs results**********************************************
+
+Epoch: 1, Val Loss: 0.2150, Val Accuracy: 94.3820%, Val F1 Score: 0.9711, Val Precision Score: 0.9438, Val Recall Score: 1.0000, 
+Confusion matrix:
+[[  0  10]
+ [  0 168]]
+              precision    recall  f1-score   support
+
+invalid_imgs       0.00      0.00      0.00        10
+  valid_imgs       0.94      1.00      0.97       168
+
+    accuracy                           0.94       178
+   macro avg       0.47      0.50      0.49       178
+weighted avg       0.89      0.94      0.92       178
+
+
+********************************valid_imgs results**********************************************
+
+Epoch: 1, Val Loss: 0.2171, Val Accuracy: 94.3820%, Val F1 Score: 0.9474, Val Precision Score: 0.9278, Val Recall Score: 0.9677, 
+Confusion matrix:
+[[78  7]
+ [ 3 90]]
+              precision    recall  f1-score   support
+
+invalid_imgs       0.96      0.92      0.94        85
+  valid_imgs       0.93      0.97      0.95        93
+
+    accuracy                           0.94       178
+   macro avg       0.95      0.94      0.94       178
+weighted avg       0.94      0.94      0.94       178
+
+

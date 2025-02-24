@@ -5,11 +5,11 @@ import os
 import wandb
 from tqdm import tqdm
 from torch.optim.lr_scheduler import ReduceLROnPlateau
-from models.multiclass_training_helper_funcs import misclassified_imgs
+from models.training_helperFunctions import misclassified_imgs
 
-from models.multiclass_training_helper_funcs import(
-    initialize_model,
-    get_loss_fn,
+from models.training_helperFunctions import(
+    initialize_multiclass_model,
+    get_multiclass_loss_fn,
     train_step
 )
 
@@ -21,8 +21,8 @@ from dataloaders import get_data_loaders, get_datasets
 
 def train_model(train_loader, val_loader, n_epochs=20, n_classes=4, use_wandb=False):
     # Initialize the model, loss, optimizer, and training step function
-    model, device = initialize_model(n_classes=n_classes)  # Modify initialize_model to accept n_classes
-    loss_fn = get_loss_fn()
+    model, device = initialize_multiclass_model(n_classes=n_classes)  # Modify initialize_model to accept n_classes
+    loss_fn = get_multiclass_loss_fn()
     optimizer = torch.optim.AdamW(model.parameters(), lr=0.001, weight_decay=1e-6)
     scheduler = ReduceLROnPlateau(optimizer, "min", patience=2, factor=0.1)
 
