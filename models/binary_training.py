@@ -20,11 +20,8 @@ from training_helperFunctions import (
 sys.path.append(
     os.path.abspath(os.path.join(os.path.dirname(__file__), "../data_processing"))
 )
-# from scripts.dataloaders import get_data_loaders, get_datasets
-from dataloaders import get_data_loaders, get_datasets
 
-
-def train_model(train_loader, val_loader, n_epochs=1, use_wandb=False):
+def train_model(train_loader, val_loader, n_epochs=15, use_wandb=False):
     # Initialize the model,loss, optimizer,and training step function
     model, device = initialize_binary_model()
     loss_fn = get_binary_loss_fn()
@@ -113,7 +110,7 @@ def train_model(train_loader, val_loader, n_epochs=1, use_wandb=False):
                     misclassified_imgs(input_batch, predicted_labels, target_labels_batch)
 
 
-            # Accuracy, F1 Score, and los over the entire epoch
+            # Accuracy, F1 Score, and loss over the entire epoch
             val_f1_score = f1_score(all_val_targets, all_val_predictions)
             val_accuracy = accuracy_score(all_val_targets, all_val_predictions)
             precision = precision_score(all_val_targets, all_val_predictions)
@@ -179,29 +176,29 @@ def train_model(train_loader, val_loader, n_epochs=1, use_wandb=False):
     return model, epoch_train_loss, epoch_val_loss, epoch_train_acc, epoch_val_acc
 
 
-def main():
+# def main():
 
-    # Parse command-line arguments
-    parser = argparse.ArgumentParser(description="Train a model with optional wandb logging")
-    parser.add_argument("--use_wandb", type=bool, default=False, help="Enable wandb logging")
-    args = parser.parse_args()
+#     # Parse command-line arguments
+#     parser = argparse.ArgumentParser(description="Train a model with optional wandb logging")
+#     parser.add_argument("--use_wandb", type=bool, default=False, help="Enable wandb logging")
+#     args = parser.parse_args()
     
-    # Define the directories containing the data
-    train_dir = "./dataset/data_splits/train"
-    val_dir = "./dataset/data_splits/val"
+#     # Define the directories containing the data
+#     train_dir = "./dataset/data_splits/train"
+#     val_dir = "./dataset/data_splits/val"
 
-    # Call the function to get the datasets
-    train_data, val_data = get_datasets(train_dir, val_dir)
+#     # Call the function to get the datasets
+#     train_data, val_data = get_datasets(train_dir, val_dir)
 
-    # Specify the batch size for the data loaders
-    batch_size = 64
+#     # Specify the batch size for the data loaders
+#     batch_size = 64
 
-    # Call the function to get the data loaders
-    train_loader, val_loader = get_data_loaders(train_data, val_data, batch_size)
+#     # Call the function to get the data loaders
+#     train_loader, val_loader = get_data_loaders(train_data, val_data, batch_size)
 
-    # Train the model and get the loss history
-    train_model(train_loader, val_loader, use_wandb=args.use_wandb)
+#     # Train the model and get the loss history
+#     train_model(train_loader, val_loader, use_wandb=args.use_wandb)
 
 
-if __name__ == "__main__":
-    main()
+# if __name__ == "__main__":
+#     main()

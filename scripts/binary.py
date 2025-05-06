@@ -22,7 +22,7 @@ def main():
     
 
     output_dir = "dataset/data_splits/"
-    categories = ["empty_imgs","blurry_imgs","fragmented_imgs","valid_imgs"]
+    categories = ["valid_imgs"]
 
     output_file = "scripts/training_results.txt"
 
@@ -32,12 +32,9 @@ def main():
         os.remove(output_file)
 
     
-        #Define the directories containing the data
+    #Define the directories containing the data
     filtered_dir= "dataset/filtered_imgs/"
-    # valid_dir = "dataset/filtered_imgs/"
     output_dir = "dataset/data_splits/"
-
-    categories = ["empty_imgs","blurry_imgs","fragmented_imgs","valid_imgs"]
 
     for cat in categories:
         target_category = cat
