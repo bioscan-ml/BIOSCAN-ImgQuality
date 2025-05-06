@@ -5,4 +5,3 @@ scripts/__init__
 wandb/
 data_processing/__pycache__
 data_processing/__init__.py
-misclassified_imgs
