@@ -1,11 +1,17 @@
 import os
 import shutil
 from PIL import Image
-import json
 import sys
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'utils')))
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-from utils.helper_functions import load_annotations, save_annotations, create_output_directories
+
+sys.path.insert(
+    0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "utils"))
+)
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+from utils.helper_functions import (
+    load_annotations,
+    save_annotations,
+    create_output_directories,
+)
 
 
 def crop_image(image, bbox, cropped_img_dir, ann_id, img_id):
@@ -38,7 +44,9 @@ def move_unbounded_image(image_path, empty_img_dir):
     shutil.copy(image_path, os.path.join(empty_img_dir, os.path.basename(image_path)))
 
 
-def process_crop_image(image_path, img_annotations, cropped_img_dir, empty_img_dir, image_mapping):
+def process_crop_image(
+    image_path, img_annotations, cropped_img_dir, empty_img_dir, image_mapping
+):
     """
     Process and crop images based on annotations and store them in respective directories.
     """
@@ -63,7 +71,9 @@ def process_crop_image(image_path, img_annotations, cropped_img_dir, empty_img_d
             is_unbounded = False
 
             # Crop the image and map the cropped path to the original
-            cropped_image_path = crop_image(image, bbox, cropped_img_dir, ann["id"], ann["image_id"])
+            cropped_image_path = crop_image(
+                image, bbox, cropped_img_dir, ann["id"], ann["image_id"]
+            )
             image_mapping[cropped_image_path] = image_path
 
     # If the image has no valid bounding box, move it to the unbounded directory
@@ -76,8 +86,13 @@ def process_image(input_dir, output_dir, directories):
     Process images by loading annotations, cropping images, and saving results.
     """
     # Load the image annotations
-    coco_annotation_dict = load_annotations(input_dir, "coco_annotations_processed.json")
-    images, annotations = coco_annotation_dict["images"], coco_annotation_dict["annotations"]
+    coco_annotation_dict = load_annotations(
+        input_dir, "coco_annotations_processed.json"
+    )
+    images, annotations = (
+        coco_annotation_dict["images"],
+        coco_annotation_dict["annotations"],
+    )
 
     # Create directories for image storage
     cropped_img_dir, empty_img_dir = create_output_directories(output_dir, directories)
@@ -94,7 +109,9 @@ def process_image(input_dir, output_dir, directories):
         img_annotations = [ann for ann in annotations if ann["image_id"] == image_id]
 
         # Crop the image and map the cropped path to the original
-        process_crop_image(image_path, img_annotations, cropped_img_dir, empty_img_dir, image_mapping)
+        process_crop_image(
+            image_path, img_annotations, cropped_img_dir, empty_img_dir, image_mapping
+        )
 
     # Save the image mappings into a json file
     save_annotations(image_mapping, cropped_img_dir, "image_mapping.json")
@@ -105,5 +122,3 @@ def process_image(input_dir, output_dir, directories):
 
     print(f"Total number of cropped images: {num_cropped}")
     print(f"Total number of unbounded images: {num_unbounded}")
-
-

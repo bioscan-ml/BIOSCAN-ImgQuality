@@ -1,4 +1,11 @@
-from sklearn.metrics import classification_report, confusion_matrix, f1_score, precision_score, recall_score, accuracy_score
+from sklearn.metrics import (
+    classification_report,
+    confusion_matrix,
+    f1_score,
+    precision_score,
+    recall_score,
+    accuracy_score,
+)
 import torch
 import sys
 import os
@@ -8,11 +15,11 @@ from torch.optim.lr_scheduler import ReduceLROnPlateau
 from helper_functions import delete_directory
 from models.training_helperFunctions import misclassified_imgs
 
-from models.training_helperFunctions import(
+from models.training_helperFunctions import (
     initialize_multiclass_model,
     get_multiclass_loss_fn,
     train_step,
-    set_seed
+    set_seed,
 )
 
 sys.path.append(
@@ -24,7 +31,9 @@ from dataloaders import get_data_loaders, get_datasets
 def train_model(train_loader, val_loader, n_epochs=20, n_classes=4, use_wandb=False):
     set_seed(seed=42)
     # Initialize the model, loss, optimizer, and training step function
-    model, device = initialize_multiclass_model(n_classes=n_classes)  # Modify initialize_model to accept n_classes
+    model, device = initialize_multiclass_model(
+        n_classes=n_classes
+    )  # Modify initialize_model to accept n_classes
     loss_fn = get_multiclass_loss_fn()
     optimizer = torch.optim.AdamW(model.parameters(), lr=0.001, weight_decay=1e-6)
     scheduler = ReduceLROnPlateau(optimizer, "min", patience=2, factor=0.1)
@@ -37,7 +46,7 @@ def train_model(train_loader, val_loader, n_epochs=20, n_classes=4, use_wandb=Fa
     # Initialize variables for tracking the best model weights and loss
     best_model_wts = model.state_dict()
     best_loss = float("inf")
-    
+
     if use_wandb:
         wandb.init(
             config={"learning_rate": 0.001},
@@ -54,22 +63,30 @@ def train_model(train_loader, val_loader, n_epochs=20, n_classes=4, use_wandb=Fa
         for i, data in tqdm(enumerate(train_loader), total=len(train_loader)):
             input_batch, target_labels_batch, path = data
             input_batch = input_batch.to(device)
-            target_labels_batch = target_labels_batch.to(device)  # No need to unsqueeze for CrossEntropyLoss
+            target_labels_batch = target_labels_batch.to(
+                device
+            )  # No need to unsqueeze for CrossEntropyLoss
 
             # Perform training step
-            loss = train_step(model, optimizer, loss_fn, input_batch, target_labels_batch)
+            loss = train_step(
+                model, optimizer, loss_fn, input_batch, target_labels_batch
+            )
             epoch_loss += loss.item() / len(train_loader)
 
             # Get model predictions
             input_predictions = model(input_batch)
-            predicted_labels = torch.argmax(input_predictions, dim=1)  # Use argmax for multiclass
+            predicted_labels = torch.argmax(
+                input_predictions, dim=1
+            )  # Use argmax for multiclass
 
             all_train_targets.extend(target_labels_batch.cpu().numpy())
             all_train_predictions.extend(predicted_labels.cpu().numpy())
 
         # Calculate metrics
         train_accuracy = accuracy_score(all_train_targets, all_train_predictions)
-        train_f1_score = f1_score(all_train_targets, all_train_predictions, average='weighted')
+        train_f1_score = f1_score(
+            all_train_targets, all_train_predictions, average="weighted"
+        )
 
         print(
             f"\nEpoch: {epoch+1}, Train Loss: {epoch_loss:.4f}, Train Accuracy: {train_accuracy*100:.4f}%, Train F1 Score: {train_f1_score:.4f}"
@@ -92,25 +109,33 @@ def train_model(train_loader, val_loader, n_epochs=20, n_classes=4, use_wandb=Fa
                 val_loss = loss_fn(input_predictions, target_labels_batch)
                 total_val_loss += val_loss.item() / len(val_loader)
 
-                predicted_labels = torch.argmax(input_predictions, dim=1)  # Use argmax for multiclass
+                predicted_labels = torch.argmax(
+                    input_predictions, dim=1
+                )  # Use argmax for multiclass
 
                 all_val_targets.extend(target_labels_batch.cpu().numpy())
                 all_val_predictions.extend(predicted_labels.cpu().numpy())
 
-
                 if epoch == n_epochs - 1:
-                    misclassified_imgs(input_batch, predicted_labels, target_labels_batch)
-                           # Open the file in append mode to add content without overwriting
-            
+                    misclassified_imgs(
+                        input_batch, predicted_labels, target_labels_batch
+                    )
+                    # Open the file in append mode to add content without overwriting
+
             # Calculate validation metrics
-            val_f1_score = f1_score(all_val_targets, all_val_predictions, average='weighted')
+            val_f1_score = f1_score(
+                all_val_targets, all_val_predictions, average="weighted"
+            )
             val_accuracy = accuracy_score(all_val_targets, all_val_predictions)
-            precision = precision_score(all_val_targets, all_val_predictions, average='weighted')
-            recall = recall_score(all_val_targets, all_val_predictions, average='weighted')
-            
+            precision = precision_score(
+                all_val_targets, all_val_predictions, average="weighted"
+            )
+            recall = recall_score(
+                all_val_targets, all_val_predictions, average="weighted"
+            )
+
             conf_matrix = confusion_matrix(all_val_targets, all_val_predictions)
             class_report = classification_report(all_val_targets, all_val_predictions)
-
 
             output_file = "scripts/training_results.txt"
             if epoch == n_epochs - 1:
@@ -125,33 +150,34 @@ def train_model(train_loader, val_loader, n_epochs=20, n_classes=4, use_wandb=Fa
                         f"Val F1 Score: {val_f1_score:.4f}, Val Precision Score: {precision:.4f}, Val Recall Score: {recall:.4f}, "
                         f"\nConfusion matrix:\n{conf_matrix}\n"
                         f"{class_report}\n\n"
-
                     )
-
-        
 
             print(
                 f"Epoch: {epoch+1}, Val Loss: {total_val_loss:.4f}, Val Accuracy: {val_accuracy*100:.4f}%, "
                 f"Val F1 Score: {val_f1_score:.4f}, Val Precision: {precision:.4f}, Val Recall: {recall:.4f}, "
-                f"\nConfusion Matrix:\n", conf_matrix, f"\n", class_report
+                f"\nConfusion Matrix:\n",
+                conf_matrix,
+                f"\n",
+                class_report,
             )
-
 
             epoch_val_loss.append(total_val_loss)
             epoch_val_acc.append(val_accuracy * 100)
 
             if use_wandb:
-                wandb.log({
-                    "epoch": epoch + 1,
-                    "train_loss": epoch_loss,
-                    "train_accuracy": train_accuracy,
-                    "train_f1_score": train_f1_score,
-                    "val_loss": total_val_loss,
-                    "val_accuracy": val_accuracy,
-                    "val_f1_score": val_f1_score,
-                    "val_precision": precision,
-                    "val_recall": recall,
-                })
+                wandb.log(
+                    {
+                        "epoch": epoch + 1,
+                        "train_loss": epoch_loss,
+                        "train_accuracy": train_accuracy,
+                        "train_f1_score": train_f1_score,
+                        "val_loss": total_val_loss,
+                        "val_accuracy": val_accuracy,
+                        "val_f1_score": val_f1_score,
+                        "val_precision": precision,
+                        "val_recall": recall,
+                    }
+                )
 
             best_loss = min(epoch_val_loss)
 
@@ -165,6 +191,5 @@ def train_model(train_loader, val_loader, n_epochs=20, n_classes=4, use_wandb=Fa
 
     if use_wandb:
         wandb.finish()
-    
-    return model, epoch_train_loss, epoch_val_loss, epoch_train_acc, epoch_val_acc
 
+    return model, epoch_train_loss, epoch_val_loss, epoch_train_acc, epoch_val_acc

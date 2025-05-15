@@ -2,19 +2,25 @@ import argparse
 import os
 import sys
 
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'utils')))
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'data_processing')))
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'scripts')))
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+sys.path.insert(
+    0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "utils"))
+)
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+sys.path.insert(
+    0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "data_processing"))
+)
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+sys.path.insert(
+    0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "scripts"))
+)
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 from models.multiclass_training import train_model
 from dataloaders import get_data_loaders, get_datasets
 from data_processing.data_splits import get_global_split, multiclass_split_data
 from utils.helper_functions import delete_directory
 
-def main():
 
+def main():
 
     ### SPLIT THE DATA
 
@@ -29,7 +35,7 @@ def main():
     data_split = get_global_split(filtered_dir)
 
     # Get paths for different data splits
-    counts = multiclass_split_data(filtered_dir, output_dir,data_split)
+    counts = multiclass_split_data(filtered_dir, output_dir, data_split)
 
     # # Count and print images in each directory
     print(f"Empty Train Images: {counts['train']['empty']}")
@@ -48,15 +54,20 @@ def main():
     print(f"Valid Validation Images: {counts['val']['valid']}")
     print(f"Valid Test Images: {counts['test']['valid']}\n")
 
-
-    #### TRAINING 
+    #### TRAINING
 
     # Parse command-line arguments
-    parser = argparse.ArgumentParser(description="Train a model with optional wandb logging")
-    parser.add_argument("--use_wandb", type=bool, default=False, help="Enable wandb logging")
-    parser.add_argument("--n_classes", type=int, default=3, help="Number of output classes")
+    parser = argparse.ArgumentParser(
+        description="Train a model with optional wandb logging"
+    )
+    parser.add_argument(
+        "--use_wandb", type=bool, default=False, help="Enable wandb logging"
+    )
+    parser.add_argument(
+        "--n_classes", type=int, default=3, help="Number of output classes"
+    )
     args = parser.parse_args()
-    
+
     # Define the directories containing the data
     train_dir = "./dataset/data_splits/train"
     val_dir = "./dataset/data_splits/val"
@@ -74,7 +85,7 @@ def main():
     # Train the model and get the loss history
     train_model(train_loader, val_loader, n_epochs, n_classes, use_wandb=args.use_wandb)
 
-    delete_directory(os.path.join("dataset/","data_splits"))
+    delete_directory(os.path.join("dataset/", "data_splits"))
 
 
 if __name__ == "__main__":

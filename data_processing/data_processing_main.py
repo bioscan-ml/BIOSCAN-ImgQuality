@@ -26,8 +26,10 @@ def main():
     VALID_DIR = "dataset/filtered_imgs/valid_imgs"
     directories = ["fragmented_imgs"]  # Make sure this is a list
     margin = 50
-    
-    process_fragmentation_images(INPUT_DIR, FRAGMENTATION_DIR, VALID_DIR, margin, directories)
+
+    process_fragmentation_images(
+        INPUT_DIR, FRAGMENTATION_DIR, VALID_DIR, margin, directories
+    )
 
 
 if __name__ == "__main__":

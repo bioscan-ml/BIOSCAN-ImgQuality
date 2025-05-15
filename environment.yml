@@ -34,21 +34,21 @@ dependencies:
   - tqdm=4.66.4
   - typing_extensions=4.12.2
   - urllib3=2.2.2
-  - wandb  # removed version to get latest available
-  - protobuf  # removed version to get latest available
-  - torch  # removed version to get latest available
-  - triton  # removed version to get latest available
-  - nvidia-cublas-cu12  # removed version to get latest available
-  - nvidia-cuda-cupti-cu12  # removed version to get latest available
-  - nvidia-cuda-nvrtc-cu12  # removed version to get latest available
-  - nvidia-cuda-runtime-cu12  # removed version to get latest available
-  - nvidia-cudnn-cu12  # removed version to get latest available
-  - nvidia-cufft-cu12  # removed version to get latest available
-  - nvidia-curand-cu12  # removed version to get latest available
-  - nvidia-cusolver-cu12  # removed version to get latest available
-  - nvidia-cusparse-cu12  # removed version to get latest available
-  - nvidia-nccl-cu12  # removed version to get latest available
-  - nvidia-nvjitlink-cu12  # removed version to get latest available
-  - nvidia-nvtx-cu12  # removed version to get latest available
-  - smmap  # removed version to get latest available
+  - wandb  
+  - protobuf  
+  - torch  
+  - triton  
+  - nvidia-cublas-cu12  
+  - nvidia-cuda-cupti-cu12  
+  - nvidia-cuda-nvrtc-cu12  
+  - nvidia-cuda-runtime-cu12  
+  - nvidia-cudnn-cu12  
+  - nvidia-cufft-cu12  
+  - nvidia-curand-cu12 
+  - nvidia-cusolver-cu12  
+  - nvidia-cusparse-cu12  
+  - nvidia-nccl-cu12  
+  - nvidia-nvjitlink-cu12  
+  - nvidia-nvtx-cu12  
+  - smmap  
 

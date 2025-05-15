@@ -6,6 +6,7 @@ from torchvision import transforms
 from PIL import Image
 import random
 
+
 # Get annotatiosn from a specific directory
 def get_directory_specific_annotations(coco_annotation_dict, destination_directory):
 
@@ -77,6 +78,7 @@ def create_output_directories(output_dir, directories):
     # return all directory paths
     return updated_arr
 
+
 # Count the number of images in the directory
 def count_dir_imgs(directory_path):
     imgs = os.listdir(directory_path)
@@ -85,6 +87,7 @@ def count_dir_imgs(directory_path):
         if os.path.isfile(os.path.join(directory_path, img)):
             count += 1
     return count
+
 
 # Randomly select and copy images from a directory
 def randomly_select_copy_images(
@@ -112,6 +115,7 @@ def randomly_select_copy_images(
         # Only copy if the image doesn't already exist in the destination directory
         if not os.path.exists(destination_path):
             shutil.copy2(source_path, destination_path)
+
 
 # AUgment and store the image
 def augment_image(image_path, output_dir, num_augmentations=2):
@@ -149,6 +153,7 @@ def augment_image(image_path, output_dir, num_augmentations=2):
         augmented_image_path = os.path.join(output_dir, f"{name}_aug_{i+1}{ext}")
         augmented_image.save(augmented_image_path)
 
+
 # Remove duplicate images within a directory
 def remove_duplicate_files_in_dirs(input_dir, output_dir):
     print("original dir length: ", len(os.listdir(output_dir)))
@@ -166,6 +171,7 @@ def remove_duplicate_files_in_dirs(input_dir, output_dir):
 
     print("filtered output dir length: ", len(os.listdir(output_dir)))
     print("filtered input dir length: ", len(os.listdir(input_dir)))
+
 
 # rename files in a directory
 def rename_dir_files(input_dir, prefix):
@@ -190,6 +196,7 @@ def main():
     directory_path = "dataset/filtered_imgs/fragmented_imgs"
     # remove_duplicate_files_in_dirs(input_dir, output_dir)
     print(count_dir_imgs(directory_path))
+
 
 if __name__ == "__main__":
     main()
