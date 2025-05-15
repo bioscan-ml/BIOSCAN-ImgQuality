@@ -1,15 +1,15 @@
 import torch
 from torchvision import datasets, transforms
-from PIL import Image
-import os
+
 
 class ImageFolderWithPaths(datasets.ImageFolder):
     """Custom dataset that returns image paths along with the images and labels."""
-    
+
     def __getitem__(self, index):
-        # Get the original path of the image
-        path, label = super().__getitem__(index)
-        return path, label
+        image, label = super().__getitem__(index)
+        path, _ = self.imgs[index]  # self.imgs[index] is (path, label)
+        return image, label, path  # path is now a clean string
+
 
 def get_datasets(train_dir, val_dir):
     # Define the transformations
@@ -48,10 +48,3 @@ def get_data_loaders(train_data, val_data, batch_size):
     )
 
     return train_loader, val_loader
-
-
-
-
-
-
-

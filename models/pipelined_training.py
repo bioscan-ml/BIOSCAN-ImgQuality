@@ -112,11 +112,6 @@ def train_model(train_loader, val_loader, class_1, val_dir, other_imgs, val_data
                 all_val_predictions.extend(predicted_labels.cpu().numpy())
 
             
-             
-                # Save misclassified images during the last epoch
-                if epoch == n_epochs - 1:
-                    misclassified_imgs(input_batch, predicted_labels, target_labels_batch)
-
 
             # Accuracy, F1 Score, and los over the entire epoch
             val_f1_score = f1_score(all_val_targets, all_val_predictions)
@@ -137,7 +132,7 @@ def train_model(train_loader, val_loader, class_1, val_dir, other_imgs, val_data
             output_file = "scripts/training_results.txt"
 
             if epoch == n_epochs - 1:
-                # Define the path to the file where you want to save the output
+                misclassified_imgs(input_batch, predicted_labels, target_labels_batch)
 
                 # Open the file in append mode to add content without overwriting
                 with open(output_file, "a") as f:
@@ -150,34 +145,18 @@ def train_model(train_loader, val_loader, class_1, val_dir, other_imgs, val_data
                     )
 
 
-                input_path = "scripts/"
-                train_class = ["train_classified"]
-                # Find final class_1 (invalid category) classified images
-                #train_class_dir = (create_output_directories(input_path, train_class))
                 class_1_imgs = []
-                not_class_1_imgs = []
         
-                count = 0
-
                 # seperate class_1 and other images during the last epoch
                 for i in range(len(target_labels_batch)):
                     # if it is invalid 
                    
                     img_path = str(val_data.imgs[i][0])
-                    # count += 1
 
                     if predicted_labels[i] == False:
                     
-                        #shutil.copy(img_path,"scripts/train_classified")
                         class_1_imgs.append(img_path)
 
-                    else:
-                        not_class_1_imgs.append(img_path)
-
-
-                # print("COUNT: ",count)
-
-                misclassified_imgs(input_batch, predicted_labels, target_labels_batch)
 
                 
 
@@ -214,5 +193,4 @@ def train_model(train_loader, val_loader, class_1, val_dir, other_imgs, val_data
     # Finish the wandb run
     if use_wandb:
         wandb.finish()
-    return not_class_1_imgs
-
+    return class_1_imgs

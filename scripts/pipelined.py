@@ -1,106 +1,129 @@
 import os
 import sys
-
 import argparse
-sys.path.append('data_processing')
-sys.path.append('models/')
-from data_splits import binary_split_data
-from utils.helper_functions import count_dir_imgs, delete_directory
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'data_processing')))
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'utils')))
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'models')))
+
+# sys.path.append('data_processing')
+# sys.path.append('models/')
+from data_splits import binary_split_data, get_global_split
+from helper_functions import count_dir_imgs, delete_directory
 from dataloaders import get_data_loaders, get_datasets
-from models.pipelined_training import train_model
+from binary_training import train_model
+from training_helperFunctions import filter_out_dataloader_imgs
+
+# sys.path.append('data_processing')
+# sys.path.append('models/')
+# from data_splits import binary_split_data, get_global_split
+# from utils.helper_functions import count_dir_imgs, delete_directory
+# from models.training_helperFunctions import filter_out_dataloader_imgs
+# from dataloaders import get_data_loaders, get_datasets
+# from models.binary_training import train_model
 
 
-def main(): 
-    #Define the directories containing the data
-    invalid_dir= "dataset/filtered_imgs/invalid_imgs/"
-    valid_dir = "dataset/filtered_imgs/"
+def main():
+    # Parse command-line arguments
+    parser = argparse.ArgumentParser(description="Train a model with optional wandb logging")
+    parser.add_argument("--use_wandb", type=bool, default=False, help="Enable wandb logging")
+    args = parser.parse_args()
+    
+    # Define the directories containing the data
+    train_dir = "./dataset/data_splits/train"
+    val_dir = "./dataset/data_splits/val"
+
+    #delete previous runs misclassified directory
+    misclassified_dir = "misclassified_imgs"
+    if os.path.exists(misclassified_dir):
+        delete_directory(misclassified_dir)
     
 
     output_dir = "dataset/data_splits/"
-    invalid_categories = ["empty_imgs","blurry_imgs","fragmented_imgs"]
+    categories = ["empty_imgs","blurry_imgs","fragmented_imgs","valid_imgs"]
 
     output_file = "scripts/training_results.txt"
 
+    count = 0
 
     # Remove existing training results file if it exists 
     if os.path.exists(output_file):
         os.remove(output_file)
-
-    not_class_1_imgs_arr = []
-    prev_category = []
-
     
-    for category in invalid_categories:
+    # Define the directories containing the data
+    filtered_dir= "dataset/filtered_imgs/"
+    output_dir = "dataset/data_splits/"
+
+    classified = set()
+
+    for cat in categories:
+        target_category = cat
         # Get paths for different data splits
-        (class_1_train_folder_path,  class_1_val_folder_path,  class_1_test_folder_path,
-                other_imgs_train_folder_path, other_imgs_val_folder_path, other_imgs_test_folder_path) = binary_split_data(invalid_dir, valid_dir, output_dir,"empty_imgs","blurry_imgs","fragmented_imgs","valid_imgs",prev_category)
+        # (target_train_folder_path, target_val_folder_path, target_test_folder_path,
+        #         other_imgs_train_folder_path, other_imgs_val_folder_path, other_imgs_test_folder_path) = 
+        # binary_split_data(filtered_dir, output_dir, target_category,data_split)
+
+        # # Count and print images in each directory
+        # print(f"{cat} Train Images: {count_dir_imgs(target_train_folder_path)}")
+        # print(f"{cat} Validation Images: {count_dir_imgs(target_val_folder_path)}")
+        # print(f"{cat} Test Images: {count_dir_imgs(target_test_folder_path)}\n")
+
+        # print(f"other_imgs Train Images: {count_dir_imgs(other_imgs_train_folder_path)}")
+        # print(f"other_imgs Validation Images: {count_dir_imgs(other_imgs_val_folder_path)}")
+        # print(f"other_imgs Test Images: {count_dir_imgs(other_imgs_test_folder_path)}\n")
+
+        # print("---------------------------------------------------------------------------------")
+
+        data_split = get_global_split(filtered_dir)
+        # (target_train_folder_path, target_val_folder_path, target_test_folder_path,
+        #         other_imgs_train_folder_path, other_imgs_val_folder_path, other_imgs_test_folder_path) = 
+        counts = binary_split_data(filtered_dir, output_dir, target_category,data_split)
+
+        # # Count and print images in each directory
+        print(f"{cat} Train Images: {(counts['target_counts']['train'])}")
+        print(f"{cat} Validation Images: {(counts['target_counts']['val'])}")
+        print(f"{cat} Test Images: {(counts['target_counts']['test'])}\n")
+
+        print(f"other_imgs Train Images: {(counts['other_counts']['train'])}")
+        print(f"other_imgs Validation Images: {(counts['other_counts']['val'])}")
+        print(f"other_imgs Test Images: {(counts['other_counts']['test'])}\n")
+
+        print("---------------------------------------------------------------------------------")
 
 
-        print(f"{category} Train Images: {count_dir_imgs(class_1_train_folder_path)}")
-        print(f"{category} class_1 Validation Images: {count_dir_imgs(class_1_val_folder_path)}")
-        print(f"{category} class_1 Test Images: {count_dir_imgs(class_1_test_folder_path)}\n")
-
-        print(f"other_imgs Train Images: {count_dir_imgs(other_imgs_train_folder_path)}")
-        print(f"other_imgs Validation Images: {count_dir_imgs(other_imgs_val_folder_path)}")
-        print(f"other_imgs Test Images: {count_dir_imgs(other_imgs_test_folder_path)}\n")
-
-
-       
-
-
-        # Parse command-line arguments
-        parser = argparse.ArgumentParser(description="Train a model with optional wandb logging")
-        parser.add_argument("--use_wandb", type=bool, default=False, help="Enable wandb logging")
-        args = parser.parse_args()
-        
-        # # Define the directories containing the data
-        train_dir = "./dataset/data_splits/train"
-        val_dir = "./dataset/data_splits/val/"
-
-        # # Call the function to get the datasets
+        # Call the function to get the datasets
         train_data, val_data = get_datasets(train_dir, val_dir)
-     
 
-        # # Specify the batch size for the data loaders
+        if count > 0 and count != len(categories)-1:
+            train_data = filter_out_dataloader_imgs(train_data,classified)
+            val_data = filter_out_dataloader_imgs(val_data,classified)
+
+
+        # print(f"Number of images in train_data: {len(train_data)}")
+        # print(f"Number of images in val_data: {len(val_data)}")
+        # Specify the batch size for the data loaders
         batch_size = 64
 
         # Call the function to get the data loaders
         train_loader, val_loader = get_data_loaders(train_data, val_data, batch_size)
 
-        # Train the model and get the loss history
-
+        
         with open(output_file, "a") as f:
             # Write the formatted output to the file
-            f.write(f"********************************{category} results**********************************************\n\n")
+            f.write(f"********************************{cat} results**********************************************\n\n")
 
-        not_class_1_imgs = train_model(train_loader, val_loader,category,val_dir,"other_imgs",val_data, use_wandb=args.use_wandb)
-
-        # stores all images that are not classified as an invalid category 
-        # classified_img_dir = create_output_directories(dest_dir,["classified_imgs"])
-        # classified_img_path = ""
-        # class_1_imgs = [img for img in os.listdir(not_class_1_imgs) if os.path.isfile(os.path.join(class_1_path, img))]
-
-
-        # dest_dir = "dataset/"
-        # for img in not_class_1_imgs:
-        #     not_class_1_imgs_arr.append(img)
-        #     print(img)
-
-        #     classified_img_dir = create_output_directories(dest_dir,["classified_imgs"])
-
-        #     shutil.copy(str(img), os.path.join(classified_img_dir, os.path.basename(img)))
-
-
-        #add_to_other_imgs = (add_class_1_imgs(not_class_1_imgs, other_imgs_val_folder_path))
-
-        prev_category.append(category)
-        
+        # Train the model and get the loss history
+        train_model(train_loader, val_loader, n_epochs=15, use_wandb=args.use_wandb)
+       
+        count += 1
+        classified_dir = "correctly_classified_imgs"
+        for img in os.listdir(classified_dir):
+            classified.add(img)
 
         delete_directory(os.path.join("dataset/","data_splits"))
-
+    delete_directory("correctly_classified_imgs")
 
 
 if __name__ == "__main__":
     main()
-
 

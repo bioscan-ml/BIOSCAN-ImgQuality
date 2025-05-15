@@ -5,12 +5,14 @@ import os
 import wandb
 from tqdm import tqdm
 from torch.optim.lr_scheduler import ReduceLROnPlateau
+from helper_functions import delete_directory
 from models.training_helperFunctions import misclassified_imgs
 
 from models.training_helperFunctions import(
     initialize_multiclass_model,
     get_multiclass_loss_fn,
-    train_step
+    train_step,
+    set_seed
 )
 
 sys.path.append(
@@ -20,6 +22,7 @@ from dataloaders import get_data_loaders, get_datasets
 
 
 def train_model(train_loader, val_loader, n_epochs=20, n_classes=4, use_wandb=False):
+    set_seed(seed=42)
     # Initialize the model, loss, optimizer, and training step function
     model, device = initialize_multiclass_model(n_classes=n_classes)  # Modify initialize_model to accept n_classes
     loss_fn = get_multiclass_loss_fn()
@@ -49,7 +52,7 @@ def train_model(train_loader, val_loader, n_epochs=20, n_classes=4, use_wandb=Fa
         # Training loop
         model.train()
         for i, data in tqdm(enumerate(train_loader), total=len(train_loader)):
-            input_batch, target_labels_batch = data
+            input_batch, target_labels_batch, path = data
             input_batch = input_batch.to(device)
             target_labels_batch = target_labels_batch.to(device)  # No need to unsqueeze for CrossEntropyLoss
 
@@ -81,7 +84,7 @@ def train_model(train_loader, val_loader, n_epochs=20, n_classes=4, use_wandb=Fa
             all_val_predictions = []
             all_val_targets = []
 
-            for input_batch, target_labels_batch in val_loader:
+            for input_batch, target_labels_batch, path in val_loader:
                 input_batch = input_batch.to(device)
                 target_labels_batch = target_labels_batch.to(device)
 
@@ -94,9 +97,11 @@ def train_model(train_loader, val_loader, n_epochs=20, n_classes=4, use_wandb=Fa
                 all_val_targets.extend(target_labels_batch.cpu().numpy())
                 all_val_predictions.extend(predicted_labels.cpu().numpy())
 
+
                 if epoch == n_epochs - 1:
                     misclassified_imgs(input_batch, predicted_labels, target_labels_batch)
-
+                           # Open the file in append mode to add content without overwriting
+            
             # Calculate validation metrics
             val_f1_score = f1_score(all_val_targets, all_val_predictions, average='weighted')
             val_accuracy = accuracy_score(all_val_targets, all_val_predictions)
@@ -106,11 +111,31 @@ def train_model(train_loader, val_loader, n_epochs=20, n_classes=4, use_wandb=Fa
             conf_matrix = confusion_matrix(all_val_targets, all_val_predictions)
             class_report = classification_report(all_val_targets, all_val_predictions)
 
+
+            output_file = "scripts/training_results.txt"
+            if epoch == n_epochs - 1:
+                if os.path.isfile(output_file):
+                    os.remove(output_file)
+
+                # Open the file in append mode to add content without overwriting
+                with open(output_file, "a") as f:
+                    # Write the formatted output to the file
+                    f.write(
+                        f"Epoch: {epoch+1}, Val Loss: {total_val_loss:.4f}, Val Accuracy: {val_accuracy*100:.4f}%, "
+                        f"Val F1 Score: {val_f1_score:.4f}, Val Precision Score: {precision:.4f}, Val Recall Score: {recall:.4f}, "
+                        f"\nConfusion matrix:\n{conf_matrix}\n"
+                        f"{class_report}\n\n"
+
+                    )
+
+        
+
             print(
                 f"Epoch: {epoch+1}, Val Loss: {total_val_loss:.4f}, Val Accuracy: {val_accuracy*100:.4f}%, "
                 f"Val F1 Score: {val_f1_score:.4f}, Val Precision: {precision:.4f}, Val Recall: {recall:.4f}, "
                 f"\nConfusion Matrix:\n", conf_matrix, f"\n", class_report
             )
+
 
             epoch_val_loss.append(total_val_loss)
             epoch_val_acc.append(val_accuracy * 100)

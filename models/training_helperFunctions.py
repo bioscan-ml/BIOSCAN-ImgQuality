@@ -1,5 +1,5 @@
 import os
-from torch.nn.modules.loss import BCEWithLogitsLoss
+import random
 import torch
 import torchvision.models as models
 from torchvision.models import ResNet18_Weights
@@ -12,6 +12,13 @@ import torch.nn as nn
 from PIL import Image
 import numpy as np 
 
+def set_seed(seed=42):
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    torch.cuda.manual_seed_all(seed)
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.benchmark = False
 
 # Training step for neural network
 def train_step(model, optimizer, loss_fn, input_data, target_labels):
@@ -97,43 +104,54 @@ def get_binary_loss_fn(class_weights=None):
 def get_multiclass_loss_fn():
     return nn.CrossEntropyLoss()  # Correct for multiclass classification
 
+def filter_out_dataloader_imgs(data,classified_imgs):
+
+    filtered_data = []
+    for item in data:
+        img,label,path = item
+        img_name = os.path.basename(path)
+        if img_name not in classified_imgs:
+            filtered_data.append((img,label,path))
+   
+    return filtered_data
 
 
-def filter_out_class_1_imgs(input_batch, predicted_labels, target_labels):
-    # misclassified_dir = "filtered_other_imgs"
-    # os.makedirs(misclassified_dir, exist_ok=True)
-    classified_valid = []
+
+def save_classified_imgs(input_batch, predicted_labels, target_labels, path):
+    classified_dir = "correctly_classified_imgs"
+    os.makedirs(classified_dir, exist_ok=True)
+
+    # Convert tensor to PIL image
+    transform = T.ToPILImage()
 
     # Ensure tensors are on CPU and detached from the graph
     predicted_labels = predicted_labels.clone().detach().cpu()
     target_labels = target_labels.clone().detach().cpu()
 
-    # Array to store images with predicted label 0
-    filtered_other_images = []
-
-    for i in range(len(predicted_labels)):
-        # Check if predicted label is zero
-        if predicted_labels[i].item() == 1:
-            # # Convert the input image tensor to a PIL image
-            # image = input_batch[i].cpu().clamp(0, 1)  # Ensure values are in [0, 1]
-            # misclassified_image = T.ToPILImage()(image)  # Convert to PIL image
-            
-            # Save the image or append to the list
-            file_name = f"pred_other_idx_{i}.png"
-            # save_path = os.path.join(misclassified_dir, file_name)
-            # misclassified_image.save(save_path)
-            
-            # Optionally, you can store it in an array for further processing
-            # filtered_other_images.append(misclassified_image)
-
-    return filtered_other_images
+    
+    # Determine which images were misclassified
+    correct_classified_zeros = ((predicted_labels.squeeze() == target_labels.squeeze()) & (target_labels.squeeze() == 0))
+    classified_indices = correct_classified_zeros.cpu().numpy().astype(bool)
 
 
-# Example usage
-# zero_images = misclassified_imgs(val_dir, predicted_labels, target_labels)
+    classified_indices = np.where(classified_indices)[0]  # Get indices
 
+
+    for i in classified_indices:
+        classified_image = transform(
+            input_batch[i].cpu().clamp(0, 1).squeeze(0)  # Remove the batch dimension
+        )
+
+        img_name = str(os.path.basename(path[i]))
+        save_path = os.path.join(classified_dir, img_name)
+        # print(img_name)
+
+        # Save the image
+        classified_image.save(save_path)
+    
 
 def misclassified_imgs(input_batch, predicted_labels, target_labels):
+
     misclassified_dir = "misclassified_imgs"
     os.makedirs(misclassified_dir, exist_ok=True)
 
@@ -143,7 +161,7 @@ def misclassified_imgs(input_batch, predicted_labels, target_labels):
     # Ensure tensors are on CPU and detached from the graph
     predicted_labels = predicted_labels.clone().detach().cpu()
     target_labels = target_labels.clone().detach().cpu()
-
+    
     # Determine which images were misclassified
     misclassified_indices = (predicted_labels.squeeze() != target_labels.squeeze()).cpu().numpy().astype(bool)
     misclassified_indices = np.where(misclassified_indices)[0]  # Get indices
@@ -163,26 +181,9 @@ def misclassified_imgs(input_batch, predicted_labels, target_labels):
         # Save the image
         misclassified_image.save(save_path)
 
-
-def add_class_1_imgs(class_1_imgs_arr, other_imgs):
-    # Create a list to hold images that will be deleted
-    class_1_basenames = []
-    # check if array of classified class_1 images
-    for img in class_1_imgs_arr:
-        class_1_basenames .append(os.path.basename(img))
-
-    # class_1_basenames = [os.path.basename(img) for img in class_1_imgs_arr]
-
-    # Check for images in class_1_imgs_arr that are in other_imgs
     
-    for img in other_imgs:
-        basename = os.path.basename(img)  # Get the basename of the current other image
-        # Check if the basename is in the class_1_basenames
-        if basename in class_1_basenames:
-            print("REMOVING IMAGE",img)
-            other_imgs.add(img)
-    
-    return other_imgs  # return the modified list
+
+
 
 
 

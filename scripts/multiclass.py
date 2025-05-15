@@ -10,49 +10,43 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..',
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from models.multiclass_training import train_model
 from dataloaders import get_data_loaders, get_datasets
-from data_splits import multiclass_split_data
-from utils.helper_functions import count_dir_imgs, delete_directory
+from data_processing.data_splits import get_global_split, multiclass_split_data
+from utils.helper_functions import delete_directory
 
 def main():
 
 
     ### SPLIT THE DATA
 
-    # Define the directories containing the data
-    invalid_dir= "dataset/filtered_imgs/invalid_imgs/"
-    #input_dir= "dataset/filtered_imgs/"
-
     output_dir = "dataset/data_splits/"
-    valid_dir = "dataset/filtered_imgs/"
+    filtered_dir = "dataset/filtered_imgs/"
+
+    # delete previous runs misclassified directory
+    misclassified_dir = "misclassified_imgs"
+    if os.path.exists(misclassified_dir):
+        delete_directory(misclassified_dir)
+
+    data_split = get_global_split(filtered_dir)
 
     # Get paths for different data splits
-    (train_imgs, test_imgs, val_imgs,
-            valid_train_folder_path,  valid_val_folder_path,  valid_test_folder_path,
-            empty_imgs_train_folder_path, empty_imgs_val_folder_path, empty_imgs_test_folder_path,
-            blur_imgs_train_folder_path, blur_imgs_val_folder_path, blur_imgs_test_folder_path,
-            frag_imgs_train_folder_path, frag_imgs_val_folder_path, frag_imgs_test_folder_path) = multiclass_split_data(valid_dir,invalid_dir, output_dir)
+    counts = multiclass_split_data(filtered_dir, output_dir,data_split)
 
-    # Print the number of images in each split
-    print(f"\nNumber of Train Images: {len(train_imgs)}")
-    print(f"Number of Validation Images: {len(val_imgs)}")
-    print(f"Number of Test Images: {len(test_imgs)}\n")
+    # # Count and print images in each directory
+    print(f"Empty Train Images: {counts['train']['empty']}")
+    print(f"Empty Validation Images: {counts['val']['empty']}")
+    print(f"Empty Test Images: {counts['test']['empty']}\n")
 
-    # Count and print images in each directory
-    print(f"Valid Trainining Images: {count_dir_imgs(valid_train_folder_path)}")
-    print(f"Valid Validation Images: {count_dir_imgs(valid_val_folder_path)}")
-    print(f"Valid Test Images: {count_dir_imgs(valid_test_folder_path)}\n")
+    print(f"Blurry Train Images: {counts['train']['blurry']}")
+    print(f"Blurry Validation Images: {counts['val']['blurry']}")
+    print(f"Blurry Test Images: {counts['test']['blurry']}\n")
 
-    print(f"Empty Train Images: {count_dir_imgs(empty_imgs_train_folder_path)}")
-    print(f"Empty Validation Images: {count_dir_imgs(empty_imgs_val_folder_path)}")
-    print(f"Empty Test Images: {count_dir_imgs(empty_imgs_test_folder_path)}\n")
+    print(f"Fragmented Train Images: {counts['train']['fragmented']}")
+    print(f"Fragmented Validation Images: {counts['val']['fragmented']}")
+    print(f"Fragmented Test Images: {counts['test']['fragmented']}\n")
 
-    print(f"Blurry Train Images: {count_dir_imgs(blur_imgs_train_folder_path)}")
-    print(f"Blurry Validation Images: {count_dir_imgs(blur_imgs_val_folder_path)}")
-    print(f"Blurry Test Images: {count_dir_imgs(blur_imgs_test_folder_path)}\n")
-
-    print(f"Fragmented Train Images: {count_dir_imgs(frag_imgs_train_folder_path)}")
-    print(f"Fragmented Validation Images: {count_dir_imgs(frag_imgs_val_folder_path)}")
-    print(f"Fragmented Test Images: {count_dir_imgs(frag_imgs_test_folder_path)}\n")
+    print(f"Valid Train Images: {counts['train']['valid']}")
+    print(f"Valid Validation Images: {counts['val']['valid']}")
+    print(f"Valid Test Images: {counts['test']['valid']}\n")
 
 
     #### TRAINING 
@@ -72,19 +66,16 @@ def main():
 
     # Specify the batch size for the data loaders
     batch_size = 64
+    n_epochs = 15
     n_classes = 4
     # Call the function to get the data loaders
     train_loader, val_loader = get_data_loaders(train_data, val_data, batch_size)
 
     # Train the model and get the loss history
-    train_model(train_loader, val_loader, n_classes, use_wandb=args.use_wandb)
+    train_model(train_loader, val_loader, n_epochs, n_classes, use_wandb=args.use_wandb)
 
     delete_directory(os.path.join("dataset/","data_splits"))
 
-
-    
-
-    
 
 if __name__ == "__main__":
     main()
