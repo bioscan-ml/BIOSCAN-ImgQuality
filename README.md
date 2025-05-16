@@ -85,7 +85,7 @@ conda create -n Bioscan-ImgFilter python=3.10
 conda activate Bioscan-ImgFilter
 pip install -r requirements.txt 
 ```
-### 2. Download the dataset
+## 2. Download the dataset
 ```shell
 huggingface-cli download mrinalg39/BIOSCAN --repo-type dataset --include "filtered_imgs/*" --local-dir .
 ```
