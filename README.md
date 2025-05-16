@@ -87,7 +87,7 @@ pip install -r requirements.txt
 ```
 ## 2. Download the dataset
 ```shell
-huggingface-cli download bioscan-img-filter/img_filter_dataset --repo-type dataset --include "filtered_imgs/*" --local-dir .
+huggingface-cli download bioscan-img-filter/img-filter-dataset --repo-type dataset --include "filtered_imgs/*" --local-dir .
 ```
 
 ## 3. Train and evaluate the model
