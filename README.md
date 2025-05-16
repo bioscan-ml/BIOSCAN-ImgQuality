@@ -70,7 +70,6 @@ The ResNet-18 CNN, pretrained on the ImageNet dataset was used for binary classi
 ## i) Performance 
 The model demonstrates robust performance, achieving high accuracy and F1 scores (approximately 90% each) with correspondingly low losses for both the training and validation splits, indicating effective learning and reliable real-world performance.
 
-![Performance](./readme_images/performance.png)
 
 <br>
 
@@ -86,6 +85,7 @@ pip install -r requirements.txt
 ```
 ## 2. Download the dataset
 ```shell
+pip install huggingface_hub
 huggingface-cli download bioscan-img-filter/img-filter-dataset --repo-type dataset --include "dataset/*" --local-dir .
 ```
 
@@ -93,9 +93,7 @@ huggingface-cli download bioscan-img-filter/img-filter-dataset --repo-type datas
 The model is trained over 937 labeled images and validated over 237 previously unseen images that have been classified as good/bad. 
 
 #### Training with wandb ENABLED
-```
-python scripts/training.py --use_wandb True 
-```
+
   - **3.1) Activate wandb**<br>
   **Register/Login** for a [free wandb account](https://wandb.ai/site)<br>
   *This enables tracking of training and evaluation metrics over time.*
@@ -103,17 +101,27 @@ python scripts/training.py --use_wandb True
     wandb login
     # Paste your wandb API key
     ```
+
+    *Multiclass model training:*
+    ```
+    python scripts/multiclass.py --use_wandb True
+    ```
+    *Binary model training:*
+    ```
+    python scripts/binary.py --use_wandb True 
+    ```
+
+    *Pipelined model training:*
+    ```
+    python scripts/pipelined.py --use_wandb True 
+    ```
+
 #### Training with wandb DISABLED
+*Exclude the wandb tag, for example:*
 ```
-*Multiclass model training:*
 python scripts/multiclass.py
-
-*Binary model training:*
-python scripts/binary.py
-
-*Pipelined model training:*
-python scripts/pipelined.py
 ```
+
 
 <!--
 ## 4. To view the model's inference
