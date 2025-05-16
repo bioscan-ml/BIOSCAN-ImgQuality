@@ -85,15 +85,19 @@ conda create -n Bioscan-ImgFilter python=3.10
 conda activate Bioscan-ImgFilter
 pip install -r requirements.txt 
 ```
+## 2. Download the dataset
+```shell
+huggingface-cli download bioscan-img-filter/img-filter-dataset --repo-type dataset --include "dataset/*" --local-dir .
+```
 
-## 2. Train and evaluate the model
+## 3. Train and evaluate the model
 The model is trained over 937 labeled images and validated over 237 previously unseen images that have been classified as good/bad. 
 
 #### Training with wandb ENABLED
 ```
 python scripts/training.py --use_wandb True 
 ```
-  - **2.1) Activate wandb**<br>
+  - **3.1) Activate wandb**<br>
   **Register/Login** for a [free wandb account](https://wandb.ai/site)<br>
   *This enables tracking of training and evaluation metrics over time.*
     ```shell
@@ -105,18 +109,13 @@ python scripts/training.py --use_wandb True
 python scripts/training.py
 ```
 
-## 3. To view the model's inference
+<!--
+## 4. To view the model's inference
 An image randomly chosen from the validation set is classified as either 'good' or 'bad' based on the model's prediction. The resulting classification and corresponding image are displayed, offering visual confirmation of the model's accuracy.
 ```
 python scripts/inference.py 
 ```
-
-
-# <br> Other pre-trained models to try:
-| Model  | Link |
-| ------------- | ------------- |
-| Content Cell  | Content Cell  |
-| Content Cell  | Content Cell  |
+--> 
 
 
 </div>
