@@ -2,8 +2,7 @@
 
 #
 # BIOSCAN - IMAGE FILTER
-A specialized image filtering tool that categorizes images into 'good' and 'bad' based on insect visibility, reducing the need for manual labeling while enhancing overall robustness.
-
+Reliable data is crucial for effective machine learning in the BIOSCAN project. In previous BIOSCAN iterations, image quality has not been used to filter out invalid images. The image filtering tool utilizes a CNN trained on all three categories within the BIOSCAN dataset. This enables streamlined classifications to identify, assess, and categorize valid and invalid images. By integrating these processes, the tool improves data collection and ensures that Bioscan experiments are conducted with high-quality, well-labeled datasets.
 
 # Overview 
 ![Overview](./readme_images/overview.png)
@@ -106,7 +105,14 @@ python scripts/training.py --use_wandb True
     ```
 #### Training with wandb DISABLED
 ```
-python scripts/training.py
+*Multiclass model training:*
+python scripts/multiclass.py
+
+*Binary model training:*
+python scripts/binary.py
+
+*Pipelined model training:*
+python scripts/pipelined.py
 ```
 
 <!--
