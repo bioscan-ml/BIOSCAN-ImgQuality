@@ -12,7 +12,6 @@ import os
 import wandb
 from tqdm import tqdm
 from torch.optim.lr_scheduler import ReduceLROnPlateau
-from helper_functions import delete_directory
 from models.training_helperFunctions import misclassified_imgs
 
 from models.training_helperFunctions import (
@@ -25,7 +24,9 @@ from models.training_helperFunctions import (
 sys.path.append(
     os.path.abspath(os.path.join(os.path.dirname(__file__), "../data_processing"))
 )
-from dataloaders import get_data_loaders, get_datasets
+
+CHECKPOINT_PATH = "checkpoints/best_multiclass_checkpoint.pth"
+os.makedirs("checkpoints", exist_ok=True)
 
 
 def train_model(train_loader, val_loader, n_epochs=20, n_classes=4, use_wandb=False):
@@ -77,7 +78,7 @@ def train_model(train_loader, val_loader, n_epochs=20, n_classes=4, use_wandb=Fa
             input_predictions = model(input_batch)
             predicted_labels = torch.argmax(
                 input_predictions, dim=1
-            )  # Use argmax for multiclass
+            )  
 
             all_train_targets.extend(target_labels_batch.cpu().numpy())
             all_train_predictions.extend(predicted_labels.cpu().numpy())
@@ -179,10 +180,18 @@ def train_model(train_loader, val_loader, n_epochs=20, n_classes=4, use_wandb=Fa
                     }
                 )
 
-            best_loss = min(epoch_val_loss)
 
             if total_val_loss < best_loss:
-                best_model_wts = model.state_dict()
+                best_loss = total_val_loss
+
+                # Save checkpoint
+                torch.save({
+                    'epoch': epoch + 1,
+                    'model_state_dict': model.state_dict(),
+                    'optimizer_state_dict': optimizer.state_dict(),
+                    'loss': best_loss,
+                }, 'checkpoints/best_multiclass_checkpoint.pth')
+
 
         scheduler.step(total_val_loss)
 
@@ -191,5 +200,5 @@ def train_model(train_loader, val_loader, n_epochs=20, n_classes=4, use_wandb=Fa
 
     if use_wandb:
         wandb.finish()
-
+    
     return model, epoch_train_loss, epoch_val_loss, epoch_train_acc, epoch_val_acc

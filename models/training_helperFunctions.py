@@ -6,7 +6,6 @@ from torchvision.models import ResNet18_Weights
 import torchvision.transforms as T
 import sys
 sys.path.append('data_processing/')
-from utils.helper_functions import create_output_directories
 
 import torch.nn as nn
 from PIL import Image

@@ -6,16 +6,16 @@ from sklearn.metrics import ConfusionMatrixDisplay
 
 # Manually defined confusion matrix
 cm = np.array(
-    [[45, 3], [4, 140]]  # True Positives, False Negatives
+    [[ 239,6],[ 12,181]] # True Positives, False Negatives
 )  # False Positives, True Negatives
 
 fig, ax = plt.subplots(1, 1)
 
 # Display the modified confusion matrix
-disp = ConfusionMatrixDisplay(cm, display_labels=["Empty", "Not Empty"])
+disp = ConfusionMatrixDisplay(cm, display_labels=["Valid", "Invalid"])
 disp.plot(ax=ax, colorbar=False, cmap="Blues", text_kw=dict(fontsize=28))
 
-ax.set_title("Empty vs Not Empty", fontsize=15)
+ax.set_title("Valid vs Invalid", fontsize=15)
 ax.set_xlabel("Predicted value", fontsize=13)
 ax.set_ylabel("Real value", fontsize=13)
 
@@ -28,10 +28,10 @@ plt.show()
 # Manually defined 4x4 confusion matrix
 cm = np.array(
     [
-        [41, 5, 2, 0],  # Class 1
-        [4, 22, 0, 1],  # Class 2
-        [4, 0, 10, 6],  # Class 3
-        [0, 2, 3, 88],
+        [113, 3, 0, 1],  # Class 1
+        [6, 33, 2, 9],  # Class 2
+        [0, 6, 8, 12],  # Class 3
+        [0, 1, 2, 242],
     ]
 )  # Class 4
 

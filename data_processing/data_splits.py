@@ -5,7 +5,7 @@ import random
 
 
 def get_global_split(
-    filtered_dir, train_ratio=0.50, val_ratio=0.35, test_ratio=0.15, seed=42
+    filtered_dir, train_ratio=0.70, val_ratio=0.30, test_ratio=0.00
 ):
     """
     Returns a split dict assigning images to train/val/test.
@@ -15,7 +15,7 @@ def get_global_split(
     aug_imgs = []
     original_imgs = []
 
-    random.seed(seed)
+    # random.seed(seed)
 
     for cls in ["valid_imgs", "blurry_imgs", "fragmented_imgs", "empty_imgs"]:
         class_dir = os.path.join(filtered_dir, cls)

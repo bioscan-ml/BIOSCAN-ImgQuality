@@ -16,7 +16,7 @@ sys.path.insert(
 # sys.path.append('data_processing')
 # sys.path.append('models/')
 from data_splits import binary_split_data, get_global_split
-from helper_functions import count_dir_imgs, delete_directory
+from helper_functions import delete_directory
 from dataloaders import get_data_loaders, get_datasets
 from binary_training import train_model
 

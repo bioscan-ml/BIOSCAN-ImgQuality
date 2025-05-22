@@ -183,11 +183,18 @@ def train_model(train_loader, val_loader, n_epochs=3, use_wandb=False):
                     }
                 )
 
-            best_loss = min(epoch_val_loss)
-
-            # Update best model weights if validation loss improves
+            
             if total_val_loss < best_loss:
-                best_model_wts = model.state_dict()
+                best_loss = total_val_loss
+
+                # Save checkpoint
+                torch.save({
+                    'epoch': epoch + 1,
+                    'model_state_dict': model.state_dict(),
+                    'optimizer_state_dict': optimizer.state_dict(),
+                    'loss': best_loss,
+                }, 'checkpoints/best_binary_checkpoint.pth')
+
 
         scheduler.step(total_val_loss)
 
