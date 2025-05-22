@@ -98,9 +98,13 @@ pip install -r requirements.txt
 pip install huggingface_hub
 huggingface-cli download bioscan-img-filter/img-filter-dataset --repo-type dataset --include "dataset/*" --local-dir .
 ```
-
-## 3. Train and evaluate the model
-The model is trained over 937 labeled images and validated over 237 previously unseen images that have been classified as good/bad. 
+## 3. Filter images
+Upon pasting the path to your input images, the categorized output will be stored in *classified_output*
+```shell
+python scripts/filter_imgs.py --input path/to/input/images --output classified_output
+```
+## 4. Additional Details: understanding performance
+### Train and evaluate the model
 
 #### Training with wandb ENABLED
 
