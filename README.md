@@ -93,22 +93,31 @@ conda create -n Bioscan-ImgFilter python=3.10
 conda activate Bioscan-ImgFilter
 pip install -r requirements.txt 
 ```
-## 2. Download the dataset
+## 2. Download dataset
 ```shell
 pip install huggingface_hub
 huggingface-cli download bioscan-img-filter/img-filter-dataset --repo-type dataset --include "dataset/*" --local-dir .
 ```
-## 3. Filter images
+
+## 3. Download checkpoints
+Download checkpoints for multiclass and binary classification.
+
+```shell
+pip install huggingface_hub
+huggingface-cli download bioscan-img-filter/ckpt --repo-type dataset --include "checkpoints/*" --local-dir .
+```
+
+## 4. Filter images
 Upon pasting the path to your input images, the categorized output will be stored in *classified_output*
 ```shell
-python scripts/filter_imgs.py --input path/to/input/images --output classified_output
+python scripts/filter_imgs.py --input ~/path/to/input/images --output classified_output
 ```
-## 4. Additional Details: understanding performance
+## 5. Additional Details: understanding performance
 ### Train and evaluate the model
 
 #### Training with wandb ENABLED
 
-  - **3.1) Activate wandb**<br>
+  - **5.1) Activate wandb**<br>
   **Register/Login** for a [free wandb account](https://wandb.ai/site)<br>
   *This enables tracking of training and evaluation metrics over time.*
     ```shell
