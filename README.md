@@ -21,22 +21,6 @@ The images are from the "failed crop dataset" subset from BIOSCAN-1M, focusing o
 ## i) Annotations 
 The dataset has been annotated to include bounding boxes identifying objects. Every image containing any object, regardless of its quality, size, or type, is annotated with a bounding box. Only completely empty dish images are not annotated with a bounding box. 
 
-<!-- 
-## ii) Good vs Bad image distinction
-
-**Good** images are classified as having **all** of the following characteristics:
-- Bounded object (image with a valid bounding box)
-- Clear resolution 
-- Whole/not fragmented -->
-
-<!-- ![Good Images](./readme_images/valid_imgs.png)
-
-**Bad** images are classifed as having **any** of the following characteristics:
-- Unbounded objects (image without a bounded object) 
-- Blurry resolution
-- Fragmented (ie: majority of the image is cut off, only a wing/leg depicted, etc)
-
-![Bad Images](./readme_images/invalid_imgs.png)  -->
 
 ## ii) Data Preprocessing Pipeline
 ![Failed crop subset](./readme_images/classical_pipeline.jpg)
@@ -64,7 +48,10 @@ Note: Fragmentation detection classifies an insect as fragmented if only a small
 - Images are placed into their respective invalid categories. If the image passes all three evaluations, it is deemed valid. 
 
 ## iii) Data Augmentation
+![Failed crop subset](./readme_images/example_augmentations.jpg)
+
 To enhance the size and diversity of the training dataset, images were augmented to simulate blurriness and fragmentation, helping to balance the class distribution. Additionally, all images underwent random flipping and rotation transformations to improve the model's robustness to variations in orientation and appearance.
+
 
 
 
@@ -74,12 +61,9 @@ To enhance the size and diversity of the training dataset, images were augmented
 # The Model
 ![Classification methods](./readme_images/classification_methods.jpg)
 
+All methods use the ResNet-18 CNN for classification. ResNet-18 is less computationally intensive and faster to train compared to deeper versions, making it a suitable choice for classification tasks, which typically do not require extremely deep networks. 
 
-The ResNet-18 CNN, pretrained on the ImageNet dataset was used for binary classification. ResNet-18 is less computationally intensive and faster to train compared to deeper versions, making it a suitable choice for binary classification tasks, which typically do not require extremely deep networks. 
-
-<!-- ## i) Performance 
-The model demonstrates robust performance, achieving high accuracy and F1 scores (approximately 90% each) with correspondingly low losses for both the training and validation splits, indicating effective learning and reliable real-world performance. -->
-
+The pipelined approach performs a series of binary classifications to sequentially filter out invalid images. The non-pipelined Binary approach independently performs binary classifications, classifying an invalid class out of all other images. The Multi-class approach classifies all images categories in parallel. THe muliclass approach was implemented for the filtering tool due to having the best performance. 
 
 <br>
 
@@ -145,14 +129,6 @@ python scripts/filter_imgs.py --input ~/path/to/input/images --output classified
 python scripts/multiclass.py
 ```
 
-
-<!--
-## 4. To view the model's inference
-An image randomly chosen from the validation set is classified as either 'good' or 'bad' based on the model's prediction. The resulting classification and corresponding image are displayed, offering visual confirmation of the model's accuracy.
-```
-python scripts/inference.py 
-```
---> 
 
 
 </div>
