@@ -51,11 +51,6 @@ Note: Fragmentation detection classifies an insect as fragmented if only a small
 ![Failed crop subset](./readme_images/example_augmentations.jpg)
 
 To enhance the size and diversity of the training dataset, images were augmented to simulate blurriness and fragmentation, helping to balance the class distribution. Additionally, all images underwent random flipping and rotation transformations to improve the model's robustness to variations in orientation and appearance.
-
-
-
-
-
 <br>
 
 # The Model
