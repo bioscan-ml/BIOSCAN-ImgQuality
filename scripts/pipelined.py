@@ -1,10 +1,10 @@
 import os
 import argparse
-from data_processing.data_splits import binary_split_data, get_global_split
-from utils.helper_functions import delete_directory
-from data_processing.dataloaders import get_data_loaders, get_datasets
-from models.binary_training import train_model
-from models.training_helperFunctions import filter_out_dataloader_imgs
+from bioscan_imgfilter.data_processing.data_splits import binary_split_data, get_global_split
+from bioscan_imgfilter.utils.helper_functions import delete_directory
+from bioscan_imgfilter.data_processing.dataloaders import get_data_loaders, get_datasets
+from bioscan_imgfilter.models.binary_training import train_model
+from bioscan_imgfilter.models.training_helperFunctions import filter_out_dataloader_imgs
 
 
 def main():

@@ -1,9 +1,9 @@
 import argparse
 import os
-from models.multiclass_training import train_model
-from data_processing.dataloaders import get_data_loaders, get_datasets
-from data_processing.data_splits import get_global_split, multiclass_split_data
-from utils.helper_functions import delete_directory
+from bioscan_imgfilter.models.multiclass_training import train_model
+from bioscan_imgfilter.data_processing.dataloaders import get_data_loaders, get_datasets
+from bioscan_imgfilter.data_processing.data_splits import get_global_split, multiclass_split_data
+from bioscan_imgfilter.utils.helper_functions import delete_directory
 
 
 def main():

@@ -6,7 +6,7 @@ from PIL import Image
 from shutil import copy2  # to copy images with metadata
 
 # Import model initializer
-from models.training_helperFunctions import initialize_multiclass_model
+from bioscan_imgfilter.models.training_helperFunctions import initialize_multiclass_model
 
 # Initialize model and optimizer
 model, device = initialize_multiclass_model(n_classes=4)
