@@ -1,4 +1,3 @@
-visualizations/
 .vscode 
 wandb/
 .cache/huggingface
