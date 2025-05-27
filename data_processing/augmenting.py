@@ -2,11 +2,6 @@ import os
 import shutil
 import cv2
 from PIL import Image
-import sys
-
-sys.path.insert(
-    0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "data_processing"))
-)
 from utils.helper_functions import randomly_select_copy_images
 from fragmentation import detect_edges, too_close_to_edge
 

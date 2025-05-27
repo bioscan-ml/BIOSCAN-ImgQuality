@@ -82,14 +82,13 @@ huggingface-cli download bioscan-img-filter/img-filter-dataset --repo-type datas
 Download checkpoints for multiclass and binary classification.
 
 ```shell
-pip install huggingface_hub
 huggingface-cli download bioscan-img-filter/ckpt --repo-type dataset --include "checkpoints/*" --local-dir .
 ```
 
 ## 4. Filter images
 Upon pasting the path to your input images, the categorized output will be stored in *classified_output*
 ```shell
-python scripts/filter_imgs.py --input ~/path/to/input/images --output classified_output
+python -m scripts.filter_imgs --input ~/path/to/input/images --output classified_output
 ```
 ## 5. Additional Details: understanding performance
 ### Train and evaluate the model
@@ -106,22 +105,22 @@ python scripts/filter_imgs.py --input ~/path/to/input/images --output classified
 
     *Multiclass model training:*
     ```
-    python scripts/multiclass.py --use_wandb True
+    python -m scripts.multiclass --use_wandb True
     ```
     *Binary model training:*
     ```
-    python scripts/binary.py --use_wandb True 
+    python -m scripts.binary --use_wandb True 
     ```
 
     *Pipelined model training:*
     ```
-    python scripts/pipelined.py --use_wandb True 
+    python -m scripts.pipelined --use_wandb True 
     ```
 
 #### Training with wandb DISABLED
 *Exclude the wandb tag, for example:*
 ```
-python scripts/multiclass.py
+python -m scripts.multiclass
 ```
 
 

@@ -1,12 +1,6 @@
 import os
 import shutil
 import cv2
-import sys
-
-sys.path.insert(
-    0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "utils"))
-)
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 from utils.helper_functions import (
     load_annotations,
     save_annotations,

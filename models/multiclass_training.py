@@ -1,3 +1,15 @@
+import torch
+import os
+import wandb
+from tqdm import tqdm
+from torch.optim.lr_scheduler import ReduceLROnPlateau
+from models.training_helperFunctions import (
+    initialize_multiclass_model,
+    get_multiclass_loss_fn,
+    train_step,
+    set_seed,
+    misclassified_imgs,
+)
 from sklearn.metrics import (
     classification_report,
     confusion_matrix,
@@ -6,24 +18,7 @@ from sklearn.metrics import (
     recall_score,
     accuracy_score,
 )
-import torch
-import sys
-import os
-import wandb
-from tqdm import tqdm
-from torch.optim.lr_scheduler import ReduceLROnPlateau
-from models.training_helperFunctions import misclassified_imgs
 
-from models.training_helperFunctions import (
-    initialize_multiclass_model,
-    get_multiclass_loss_fn,
-    train_step,
-    set_seed,
-)
-
-sys.path.append(
-    os.path.abspath(os.path.join(os.path.dirname(__file__), "../data_processing"))
-)
 
 CHECKPOINT_PATH = "checkpoints/best_multiclass_checkpoint.pth"
 os.makedirs("checkpoints", exist_ok=True)
@@ -76,9 +71,7 @@ def train_model(train_loader, val_loader, n_epochs=20, n_classes=4, use_wandb=Fa
 
             # Get model predictions
             input_predictions = model(input_batch)
-            predicted_labels = torch.argmax(
-                input_predictions, dim=1
-            )  
+            predicted_labels = torch.argmax(input_predictions, dim=1)
 
             all_train_targets.extend(target_labels_batch.cpu().numpy())
             all_train_predictions.extend(predicted_labels.cpu().numpy())
@@ -180,18 +173,19 @@ def train_model(train_loader, val_loader, n_epochs=20, n_classes=4, use_wandb=Fa
                     }
                 )
 
-
             if total_val_loss < best_loss:
                 best_loss = total_val_loss
 
                 # Save checkpoint
-                torch.save({
-                    'epoch': epoch + 1,
-                    'model_state_dict': model.state_dict(),
-                    'optimizer_state_dict': optimizer.state_dict(),
-                    'loss': best_loss,
-                }, 'checkpoints/best_multiclass_checkpoint.pth')
-
+                torch.save(
+                    {
+                        "epoch": epoch + 1,
+                        "model_state_dict": model.state_dict(),
+                        "optimizer_state_dict": optimizer.state_dict(),
+                        "loss": best_loss,
+                    },
+                    "checkpoints/best_multiclass_checkpoint.pth",
+                )
 
         scheduler.step(total_val_loss)
 
@@ -200,5 +194,5 @@ def train_model(train_loader, val_loader, n_epochs=20, n_classes=4, use_wandb=Fa
 
     if use_wandb:
         wandb.finish()
-    
+
     return model, epoch_train_loss, epoch_val_loss, epoch_train_acc, epoch_val_acc

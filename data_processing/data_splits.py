@@ -4,9 +4,7 @@ import shutil
 import random
 
 
-def get_global_split(
-    filtered_dir, train_ratio=0.70, val_ratio=0.30, test_ratio=0.00
-):
+def get_global_split(filtered_dir, train_ratio=0.70, val_ratio=0.30, test_ratio=0.00):
     """
     Returns a split dict assigning images to train/val/test.
     Prioritizes augmented (aug*) images in train, allowing more original images in val/test.

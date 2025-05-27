@@ -4,12 +4,9 @@ import torch
 import torchvision.models as models
 from torchvision.models import ResNet18_Weights
 import torchvision.transforms as T
-import sys
-sys.path.append('data_processing/')
-
 import torch.nn as nn
-from PIL import Image
-import numpy as np 
+import numpy as np
+
 
 def set_seed(seed=42):
     random.seed(seed)
@@ -18,6 +15,7 @@ def set_seed(seed=42):
     torch.cuda.manual_seed_all(seed)
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
+
 
 # Training step for neural network
 def train_step(model, optimizer, loss_fn, input_data, target_labels):
@@ -81,8 +79,8 @@ def initialize_multiclass_model(n_classes):
 
     # Add a new final layer
     num_filters = model.fc.in_features
-    #model.fc = nn.Sequential(nn.Dropout(0.4), nn.Linear(num_filters, n_classes))
-    model.fc = nn.Linear(num_filters, 4) 
+    # model.fc = nn.Sequential(nn.Dropout(0.4), nn.Linear(num_filters, n_classes))
+    model.fc = nn.Linear(num_filters, 4)
 
     # Move model to device
     model = model.to(device)
@@ -103,17 +101,17 @@ def get_binary_loss_fn(class_weights=None):
 def get_multiclass_loss_fn():
     return nn.CrossEntropyLoss()  # Correct for multiclass classification
 
-def filter_out_dataloader_imgs(data,classified_imgs):
+
+def filter_out_dataloader_imgs(data, classified_imgs):
 
     filtered_data = []
     for item in data:
-        img,label,path = item
+        img, label, path = item
         img_name = os.path.basename(path)
         if img_name not in classified_imgs:
-            filtered_data.append((img,label,path))
-   
-    return filtered_data
+            filtered_data.append((img, label, path))
 
+    return filtered_data
 
 
 def save_classified_imgs(input_batch, predicted_labels, target_labels, path):
@@ -127,14 +125,13 @@ def save_classified_imgs(input_batch, predicted_labels, target_labels, path):
     predicted_labels = predicted_labels.clone().detach().cpu()
     target_labels = target_labels.clone().detach().cpu()
 
-    
     # Determine which images were misclassified
-    correct_classified_zeros = ((predicted_labels.squeeze() == target_labels.squeeze()) & (target_labels.squeeze() == 0))
+    correct_classified_zeros = (
+        predicted_labels.squeeze() == target_labels.squeeze()
+    ) & (target_labels.squeeze() == 0)
     classified_indices = correct_classified_zeros.cpu().numpy().astype(bool)
 
-
     classified_indices = np.where(classified_indices)[0]  # Get indices
-
 
     for i in classified_indices:
         classified_image = transform(
@@ -147,7 +144,7 @@ def save_classified_imgs(input_batch, predicted_labels, target_labels, path):
 
         # Save the image
         classified_image.save(save_path)
-    
+
 
 def misclassified_imgs(input_batch, predicted_labels, target_labels):
 
@@ -160,9 +157,14 @@ def misclassified_imgs(input_batch, predicted_labels, target_labels):
     # Ensure tensors are on CPU and detached from the graph
     predicted_labels = predicted_labels.clone().detach().cpu()
     target_labels = target_labels.clone().detach().cpu()
-    
+
     # Determine which images were misclassified
-    misclassified_indices = (predicted_labels.squeeze() != target_labels.squeeze()).cpu().numpy().astype(bool)
+    misclassified_indices = (
+        (predicted_labels.squeeze() != target_labels.squeeze())
+        .cpu()
+        .numpy()
+        .astype(bool)
+    )
     misclassified_indices = np.where(misclassified_indices)[0]  # Get indices
 
     for i in misclassified_indices:
@@ -179,11 +181,3 @@ def misclassified_imgs(input_batch, predicted_labels, target_labels):
 
         # Save the image
         misclassified_image.save(save_path)
-
-    
-
-
-
-
-
-  

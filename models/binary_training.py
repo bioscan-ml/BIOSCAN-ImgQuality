@@ -1,3 +1,15 @@
+import torch
+import wandb
+from tqdm import tqdm
+from torch.optim.lr_scheduler import ReduceLROnPlateau
+from models.training_helperFunctions import (
+    initialize_binary_model,
+    get_binary_loss_fn,
+    save_classified_imgs,
+    set_seed,
+    train_step,
+    misclassified_imgs,
+)
 from sklearn.metrics import (
     classification_report,
     confusion_matrix,
@@ -5,30 +17,6 @@ from sklearn.metrics import (
     precision_score,
     recall_score,
     accuracy_score,
-)
-import torch
-import sys
-import os
-import wandb
-from tqdm import tqdm
-from torch.optim.lr_scheduler import ReduceLROnPlateau
-
-sys.path.insert(
-    0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "utils"))
-)
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-
-from models.training_helperFunctions import misclassified_imgs
-from training_helperFunctions import (
-    initialize_binary_model,
-    get_binary_loss_fn,
-    save_classified_imgs,
-    set_seed,
-    train_step,
-)
-
-sys.path.append(
-    os.path.abspath(os.path.join(os.path.dirname(__file__), "../data_processing"))
 )
 
 
@@ -183,18 +171,19 @@ def train_model(train_loader, val_loader, n_epochs=3, use_wandb=False):
                     }
                 )
 
-            
             if total_val_loss < best_loss:
                 best_loss = total_val_loss
 
                 # Save checkpoint
-                torch.save({
-                    'epoch': epoch + 1,
-                    'model_state_dict': model.state_dict(),
-                    'optimizer_state_dict': optimizer.state_dict(),
-                    'loss': best_loss,
-                }, 'checkpoints/best_binary_checkpoint.pth')
-
+                torch.save(
+                    {
+                        "epoch": epoch + 1,
+                        "model_state_dict": model.state_dict(),
+                        "optimizer_state_dict": optimizer.state_dict(),
+                        "loss": best_loss,
+                    },
+                    "checkpoints/best_binary_checkpoint.pth",
+                )
 
         scheduler.step(total_val_loss)
 

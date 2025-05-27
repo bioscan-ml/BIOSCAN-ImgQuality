@@ -1,24 +1,9 @@
 import os
-import sys
-
 import argparse
-
-sys.path.insert(
-    0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "data_processing"))
-)
-sys.path.insert(
-    0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "utils"))
-)
-sys.path.insert(
-    0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "models"))
-)
-
-# sys.path.append('data_processing')
-# sys.path.append('models/')
-from data_splits import binary_split_data, get_global_split
-from helper_functions import delete_directory
-from dataloaders import get_data_loaders, get_datasets
-from binary_training import train_model
+from data_processing.data_splits import binary_split_data, get_global_split
+from utils.helper_functions import delete_directory
+from data_processing.dataloaders import get_data_loaders, get_datasets
+from models.binary_training import train_model
 
 
 def main():

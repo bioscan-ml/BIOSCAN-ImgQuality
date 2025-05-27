@@ -1,29 +1,14 @@
 import argparse
 import os
-import sys
-
-sys.path.insert(
-    0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "utils"))
-)
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-sys.path.insert(
-    0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "data_processing"))
-)
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-sys.path.insert(
-    0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "scripts"))
-)
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 from models.multiclass_training import train_model
-from dataloaders import get_data_loaders, get_datasets
+from data_processing.dataloaders import get_data_loaders, get_datasets
 from data_processing.data_splits import get_global_split, multiclass_split_data
 from utils.helper_functions import delete_directory
 
 
 def main():
 
-    ### SPLIT THE DATA
-
+    # define image directories
     output_dir = "dataset/data_splits/"
     filtered_dir = "dataset/filtered_imgs/"
 
@@ -32,6 +17,7 @@ def main():
     if os.path.exists(misclassified_dir):
         delete_directory(misclassified_dir)
 
+    # split the data
     data_split = get_global_split(filtered_dir)
 
     # Get paths for different data splits
@@ -54,7 +40,7 @@ def main():
     print(f"Valid Validation Images: {counts['val']['valid']}")
     print(f"Valid Test Images: {counts['test']['valid']}\n")
 
-    #### TRAINING
+    # TRAINING
 
     # Parse command-line arguments
     parser = argparse.ArgumentParser(
