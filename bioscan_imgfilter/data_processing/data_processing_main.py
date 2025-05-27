@@ -1,7 +1,7 @@
 import os
-from blur_detection import load_and_process_data
-from crop_images import process_image
-from fragmentation import process_fragmentation_images
+from bioscan_imgfilter.data_processing.blur_detection import load_and_process_data
+from bioscan_imgfilter.data_processing.crop_images import process_image
+from bioscan_imgfilter.data_processing.fragmentation import process_fragmentation_images
 
 
 def main():

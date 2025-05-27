@@ -3,7 +3,7 @@ import os
 import wandb
 from tqdm import tqdm
 from torch.optim.lr_scheduler import ReduceLROnPlateau
-from models.training_helperFunctions import (
+from bioscan_imgfilter.models.training_helperFunctions import (
     initialize_multiclass_model,
     get_multiclass_loss_fn,
     train_step,

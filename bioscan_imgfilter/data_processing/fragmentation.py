@@ -1,7 +1,7 @@
 import os
 import shutil
 import cv2
-from utils.helper_functions import (
+from bioscan_imgfilter.utils.helper_functions import (
     load_annotations,
     save_annotations,
     move_directory,

@@ -1,7 +1,7 @@
 import os
 import shutil
 from PIL import Image
-from utils.helper_functions import (
+from bioscan_imgfilter.utils.helper_functions import (
     load_annotations,
     save_annotations,
     create_output_directories,

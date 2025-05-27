@@ -2,7 +2,7 @@ import os
 import shutil
 import cv2
 from PIL import Image
-from utils.helper_functions import randomly_select_copy_images
+from bioscan_imgfilter.utils.helper_functions import randomly_select_copy_images
 from fragmentation import detect_edges, too_close_to_edge
 
 
