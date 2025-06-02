@@ -4,7 +4,7 @@ import wandb
 from tqdm import tqdm
 from torch.optim.lr_scheduler import ReduceLROnPlateau
 from bioscan_imgfilter.models.training_helperFunctions import (
-    initialize_multiclass_model,
+    initialize_multi_class_label_model,
     get_multiclass_loss_fn,
     train_step,
     set_seed,
@@ -27,7 +27,7 @@ os.makedirs("checkpoints", exist_ok=True)
 def train_model(train_loader, val_loader, n_epochs=20, n_classes=4, use_wandb=False):
     set_seed(seed=42)
     # Initialize the model, loss, optimizer, and training step function
-    model, device = initialize_multiclass_model(
+    model, device = initialize_multi_class_label_model(
         n_classes=n_classes
     )  # Modify initialize_model to accept n_classes
     loss_fn = get_multiclass_loss_fn()

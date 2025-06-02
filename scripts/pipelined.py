@@ -27,7 +27,7 @@ def main():
         delete_directory(misclassified_dir)
 
     output_dir = "dataset/data_splits/"
-    categories = ["empty_imgs", "blurry_imgs", "fragmented_imgs", "valid_imgs"]
+    categories = ["empty", "blurry", "fragmented", "valid"]
 
     output_file = "scripts/training_results.txt"
 
@@ -46,7 +46,7 @@ def main():
     for cat in categories:
         target_category = cat
 
-        data_split = get_global_split(filtered_dir)
+        data_split = get_global_split(filtered_dir,train_ratio=0.70, val_ratio=0.30)
         counts = binary_split_data(
             filtered_dir, output_dir, target_category, data_split
         )

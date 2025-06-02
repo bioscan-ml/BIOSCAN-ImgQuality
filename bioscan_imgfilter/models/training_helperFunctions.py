@@ -65,7 +65,7 @@ def initialize_binary_model():
 
 
 # Initialize a ResNet18 model with a custom final layer.
-def initialize_multiclass_model(n_classes):
+def initialize_multi_class_label_model(n_classes):
     device = "cuda" if torch.cuda.is_available() else "cpu"
     model = models.resnet18(weights=ResNet18_Weights.DEFAULT)
 
@@ -80,7 +80,7 @@ def initialize_multiclass_model(n_classes):
     # Add a new final layer
     num_filters = model.fc.in_features
     # model.fc = nn.Sequential(nn.Dropout(0.4), nn.Linear(num_filters, n_classes))
-    model.fc = nn.Linear(num_filters, 4)
+    model.fc = nn.Linear(num_filters, n_classes)
 
     # Move model to device
     model = model.to(device)

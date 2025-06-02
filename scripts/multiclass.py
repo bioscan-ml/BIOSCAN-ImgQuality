@@ -18,7 +18,7 @@ def main():
         delete_directory(misclassified_dir)
 
     # split the data
-    data_split = get_global_split(filtered_dir)
+    data_split = get_global_split(filtered_dir,train_ratio=0.70, val_ratio=0.30)
 
     # Get paths for different data splits
     counts = multiclass_split_data(filtered_dir, output_dir, data_split)

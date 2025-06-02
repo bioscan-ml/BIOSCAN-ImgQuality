@@ -6,10 +6,10 @@ from PIL import Image
 from shutil import copy2  # to copy images with metadata
 
 # Import model initializer
-from bioscan_imgfilter.models.training_helperFunctions import initialize_multiclass_model
+from bioscan_imgfilter.models.training_helperFunctions import initialize_multi_class_label_model
 
 # Initialize model and optimizer
-model, device = initialize_multiclass_model(n_classes=4)
+model, device = initialize_multi_class_label_model(n_classes=4)
 optimizer = torch.optim.AdamW(model.parameters(), lr=0.001, weight_decay=1e-6)
 
 # Load checkpoint
