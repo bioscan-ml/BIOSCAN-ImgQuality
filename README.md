@@ -68,9 +68,8 @@ The pipelined approach performs a series of binary classifications to sequential
 ## 1. Setup Environment 
 ### Download [Anaconda](https://www.anaconda.com/download) onto your computer 
 ```shell
-conda create -n Bioscan-ImgFilter python=3.10
+conda env create -f environment.yml -n Bioscan-ImgFilter
 conda activate Bioscan-ImgFilter
-pip install -r requirements.txt 
 ```
 ## 2. Download dataset
 ```shell

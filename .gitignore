@@ -3,6 +3,10 @@ wandb/
 .cache/huggingface
 scripts/__init__.py
 scripts/__pycache__/
+scripts/training_results.txt
+checkpoints/
+misclassified_imgs/
+dataset/
 bioscan_imgfilter/utils/__init__.py
 bioscan_imgfilter/utils/__pycache__/
 bioscan_imgfilter/models/__init__.py

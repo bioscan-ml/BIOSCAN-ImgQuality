@@ -2,45 +2,15 @@ import argparse
 import os
 from bioscan_imgfilter.models.multiclass_training import train_model
 from bioscan_imgfilter.data_processing.dataloaders import get_data_loaders, get_datasets
-from bioscan_imgfilter.data_processing.data_splits import get_global_split, multiclass_split_data
+from bioscan_imgfilter.data_processing.data_splits import (
+    get_global_split,
+    multiclass_split_data,
+)
 from bioscan_imgfilter.utils.helper_functions import delete_directory
+import yaml
 
 
 def main():
-
-    # define image directories
-    output_dir = "dataset/data_splits/"
-    filtered_dir = "dataset/filtered_imgs/"
-
-    # delete previous runs misclassified directory
-    misclassified_dir = "misclassified_imgs"
-    if os.path.exists(misclassified_dir):
-        delete_directory(misclassified_dir)
-
-    # split the data
-    data_split = get_global_split(filtered_dir,train_ratio=0.70, val_ratio=0.30)
-
-    # Get paths for different data splits
-    counts = multiclass_split_data(filtered_dir, output_dir, data_split)
-
-    # # Count and print images in each directory
-    print(f"Empty Train Images: {counts['train']['empty']}")
-    print(f"Empty Validation Images: {counts['val']['empty']}")
-    print(f"Empty Test Images: {counts['test']['empty']}\n")
-
-    print(f"Blurry Train Images: {counts['train']['blurry']}")
-    print(f"Blurry Validation Images: {counts['val']['blurry']}")
-    print(f"Blurry Test Images: {counts['test']['blurry']}\n")
-
-    print(f"Fragmented Train Images: {counts['train']['fragmented']}")
-    print(f"Fragmented Validation Images: {counts['val']['fragmented']}")
-    print(f"Fragmented Test Images: {counts['test']['fragmented']}\n")
-
-    print(f"Valid Train Images: {counts['train']['valid']}")
-    print(f"Valid Validation Images: {counts['val']['valid']}")
-    print(f"Valid Test Images: {counts['test']['valid']}\n")
-
-    # TRAINING
 
     # Parse command-line arguments
     parser = argparse.ArgumentParser(
@@ -54,24 +24,47 @@ def main():
     )
     args = parser.parse_args()
 
-    # Define the directories containing the data
-    train_dir = "./dataset/data_splits/train"
-    val_dir = "./dataset/data_splits/val"
+    config_path = "bioscan_imgfilter/data_processing/config.yaml"
+    with open(config_path, "r") as file:
+        cfg = yaml.safe_load(file)
+
+    # define image directories
+    input_dir = cfg["global_paths"]["src_dir"]
+    output_dir = cfg["global_paths"]["dst_dir"]
+    train_dir = cfg["global_paths"]["train_dir"]
+    val_dir = cfg["global_paths"]["val_dir"]
+
+    # Define split ratios
+    train_ratio = cfg["global_finetuning_settings"]["train_ratio"]
+    val_ratio = cfg["global_finetuning_settings"]["val_ratio"]
+
+    # Define finetuning and class settings
+    batch_size = cfg["global_finetuning_settings"]["batch_size"]
+    n_epochs = cfg["global_finetuning_settings"]["n_epochs"]
+    n_classes = cfg["global_classes"]["n_classes"]
+    classes = cfg["global_classes"]["classes"]
+
+    # delete previous runs misclassified directory
+    misclassified_dir = cfg["global_paths"]["misclassified_dir"]
+    if os.path.exists(misclassified_dir):
+        delete_directory(misclassified_dir)
+
+    # split the data
+    data_split = get_global_split(input_dir, train_ratio, val_ratio, classes)
+
+    # Get paths for different data splits
+    counts = multiclass_split_data(input_dir, output_dir, data_split)
 
     # Call the function to get the datasets
     train_data, val_data = get_datasets(train_dir, val_dir)
 
-    # Specify the batch size for the data loaders
-    batch_size = 64
-    n_epochs = 15
-    n_classes = 4
     # Call the function to get the data loaders
     train_loader, val_loader = get_data_loaders(train_data, val_data, batch_size)
 
     # Train the model and get the loss history
     train_model(train_loader, val_loader, n_epochs, n_classes, use_wandb=args.use_wandb)
 
-    delete_directory(os.path.join("dataset/", "data_splits"))
+    delete_directory(output_dir)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,38 @@
+global_paths:
+  src_dir: "dataset/filtered_imgs/"
+  dst_dir: "dataset/data_splits/"
+  train_dir: "dataset/data_splits/train"
+  val_dir: "dataset/data_splits/val"
+  test_dir: "dataset/data_splits/test"
+  training_results: "scripts/training_results.txt"
+  misclassified_dir: "misclassified_imgs"
+
+global_finetuning_settings:
+  batch_size: 64
+  n_epochs: 15
+  train_ratio: 0.70
+  val_ratio: 0.30
+  learning_rate: 0.001
+  weight_decay: 0.000001
+  lr_scheduler_patience: 2
+  lr_decay: 0.1
+
+global_classes:
+  classes: ["empty", "blurry", "fragmented", "valid"]
+  n_classes: 4
+
+multilabel:
+  img_anns: "dataset/annotations.csv"
+  train_anns_pth: "dataset/data_splits/train/train_annotations.csv"
+  val_anns_pth: "dataset/data_splits/val/val_annotations.csv"
+  test_anns_pth: "dataset/data_splits/test/test_annotations.csv"
+  ckpt_path: "checkpoints/best_multilabel_checkpoint.pth"
+
+multiclass:
+  ckpt_path: "checkpoints/best_multiclass_checkpoint.pth"
+
+binary:
+  ckpt_path: "checkpoints/best_binary_checkpoint.pth"
+
+
+

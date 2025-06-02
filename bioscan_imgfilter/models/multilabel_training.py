@@ -3,6 +3,7 @@ import os
 import wandb
 from tqdm import tqdm
 from torch.optim.lr_scheduler import ReduceLROnPlateau
+import yaml
 from bioscan_imgfilter.models.training_helperFunctions import (
     initialize_multi_class_label_model,
     train_step,
@@ -18,17 +19,27 @@ from sklearn.metrics import (
     # accuracy_score,
 )
 
-CHECKPOINT_PATH = "checkpoints/best_multilabel_checkpoint.pth"
+config_path = "bioscan_imgfilter/data_processing/config.yaml"
+with open(config_path, "r") as file:
+    cfg = yaml.safe_load(file)
+
+ckpt_path = cfg["multilabel"]["ckpt_path"]
 os.makedirs("checkpoints", exist_ok=True)
 
 
-def train_model(train_loader, val_loader, n_epochs=15, n_classes=4, use_wandb=False):
+def train_model(train_loader, val_loader, n_epochs, n_classes, use_wandb=False):
+
+    lr = cfg["global_finetuning_settings"]["learning_rate"]
+    weight_decay = cfg["global_finetuning_settings"]["weight_decay"]
+    patience = cfg["global_finetuning_settings"]["lr_scheduler_patience"]
+    factor = cfg["global_finetuning_settings"]["lr_decay"]
+
     set_seed(seed=42)
     # Initialize the model, loss, optimizer, and training step function
     model, device = initialize_multi_class_label_model(n_classes=n_classes)
     loss_fn = torch.nn.BCEWithLogitsLoss()
-    optimizer = torch.optim.AdamW(model.parameters(), lr=0.001, weight_decay=1e-6)
-    scheduler = ReduceLROnPlateau(optimizer, "min", patience=2, factor=0.1)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
+    scheduler = ReduceLROnPlateau(optimizer, "min", patience=patience, factor=factor)
 
     epoch_train_loss = []
     epoch_val_loss = []
@@ -65,7 +76,7 @@ def train_model(train_loader, val_loader, n_epochs=15, n_classes=4, use_wandb=Fa
 
             # Get model predictions
             input_predictions = model(input_batch)
-            predicted_labels = torch.sigmoid(input_predictions) > 0.5
+            predicted_labels = torch.sigmoid(input_predictions) > 0.6
 
             all_train_targets.extend(target_labels_batch.cpu().numpy())
             all_train_predictions.extend(predicted_labels.cpu().numpy())
@@ -97,7 +108,7 @@ def train_model(train_loader, val_loader, n_epochs=15, n_classes=4, use_wandb=Fa
                 val_loss = loss_fn(input_predictions, target_labels_batch)
                 total_val_loss += val_loss.item() / len(val_loader)
 
-                predicted_labels = torch.sigmoid(input_predictions) > 0.5
+                predicted_labels = torch.sigmoid(input_predictions) > 0.6
 
                 all_val_targets.extend(target_labels_batch.cpu().numpy())
                 all_val_predictions.extend(predicted_labels.cpu().numpy())
@@ -203,7 +214,7 @@ def train_model(train_loader, val_loader, n_epochs=15, n_classes=4, use_wandb=Fa
                         "optimizer_state_dict": optimizer.state_dict(),
                         "loss": best_loss,
                     },
-                    "checkpoints/best_multilabel_checkpoint.pth",
+                    ckpt_path,
                 )
 
         scheduler.step(total_val_loss)

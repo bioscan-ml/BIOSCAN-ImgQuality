@@ -3,6 +3,7 @@ import os
 import wandb
 from tqdm import tqdm
 from torch.optim.lr_scheduler import ReduceLROnPlateau
+import yaml
 from bioscan_imgfilter.models.training_helperFunctions import (
     initialize_multi_class_label_model,
     get_multiclass_loss_fn,
@@ -19,20 +20,29 @@ from sklearn.metrics import (
     accuracy_score,
 )
 
+config_path = "bioscan_imgfilter/data_processing/config.yaml"
+with open(config_path, "r") as file:
+    cfg = yaml.safe_load(file)
 
-CHECKPOINT_PATH = "checkpoints/best_multiclass_checkpoint.pth"
+ckpt_path = cfg["multiclass"]["ckpt_path"]
 os.makedirs("checkpoints", exist_ok=True)
 
 
-def train_model(train_loader, val_loader, n_epochs=20, n_classes=4, use_wandb=False):
+def train_model(train_loader, val_loader, n_epochs, n_classes, use_wandb=False):
+
+    lr = cfg["global_finetuning_settings"]["learning_rate"]
+    weight_decay = cfg["global_finetuning_settings"]["weight_decay"]
+    patience = cfg["global_finetuning_settings"]["lr_scheduler_patience"]
+    factor = cfg["global_finetuning_settings"]["lr_decay"]
+
     set_seed(seed=42)
     # Initialize the model, loss, optimizer, and training step function
     model, device = initialize_multi_class_label_model(
         n_classes=n_classes
     )  # Modify initialize_model to accept n_classes
     loss_fn = get_multiclass_loss_fn()
-    optimizer = torch.optim.AdamW(model.parameters(), lr=0.001, weight_decay=1e-6)
-    scheduler = ReduceLROnPlateau(optimizer, "min", patience=2, factor=0.1)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
+    scheduler = ReduceLROnPlateau(optimizer, "min", patience=patience, factor=factor)
 
     epoch_train_loss = []
     epoch_val_loss = []
@@ -45,7 +55,7 @@ def train_model(train_loader, val_loader, n_epochs=20, n_classes=4, use_wandb=Fa
 
     if use_wandb:
         wandb.init(
-            config={"learning_rate": 0.001},
+            config={"learning_rate": lr},
         )
 
     # Loop through each epoch
@@ -184,7 +194,7 @@ def train_model(train_loader, val_loader, n_epochs=20, n_classes=4, use_wandb=Fa
                         "optimizer_state_dict": optimizer.state_dict(),
                         "loss": best_loss,
                     },
-                    "checkpoints/best_multiclass_checkpoint.pth",
+                    ckpt_path,
                 )
 
         scheduler.step(total_val_loss)

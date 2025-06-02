@@ -1,6 +1,10 @@
 import os
 import argparse
-from bioscan_imgfilter.data_processing.data_splits import binary_split_data, get_global_split
+import yaml
+from bioscan_imgfilter.data_processing.data_splits import (
+    binary_split_data,
+    get_global_split,
+)
 from bioscan_imgfilter.utils.helper_functions import delete_directory
 from bioscan_imgfilter.data_processing.dataloaders import get_data_loaders, get_datasets
 from bioscan_imgfilter.models.binary_training import train_model
@@ -17,79 +21,73 @@ def main():
     )
     args = parser.parse_args()
 
-    # Define the directories containing the data
-    train_dir = "./dataset/data_splits/train"
-    val_dir = "./dataset/data_splits/val"
+    config_path = "bioscan_imgfilter/data_processing/config.yaml"
+    with open(config_path, "r") as file:
+        cfg = yaml.safe_load(file)
+
+    # define image directories
+    input_dir = cfg["global_paths"]["src_dir"]
+    output_dir = cfg["global_paths"]["dst_dir"]
+    train_dir = cfg["global_paths"]["train_dir"]
+    val_dir = cfg["global_paths"]["val_dir"]
+    training_results = cfg["global_paths"]["training_results"]
+
+    # Define split ratios
+    train_ratio = cfg["global_finetuning_settings"]["train_ratio"]
+    val_ratio = cfg["global_finetuning_settings"]["val_ratio"]
+
+    # Define classes
+    classes = cfg["global_classes"]["classes"]
+
+    # Specify training params
+    batch_size = cfg["global_finetuning_settings"]["batch_size"]
+    n_epochs = cfg["global_finetuning_settings"]["n_epochs"]
 
     # delete previous runs misclassified directory
-    misclassified_dir = "misclassified_imgs"
+    misclassified_dir = cfg["global_paths"]["misclassified_dir"]
     if os.path.exists(misclassified_dir):
         delete_directory(misclassified_dir)
-
-    output_dir = "dataset/data_splits/"
-    categories = ["empty", "blurry", "fragmented", "valid"]
-
-    output_file = "scripts/training_results.txt"
 
     count = 0
 
     # Remove existing training results file if it exists
-    if os.path.exists(output_file):
-        os.remove(output_file)
-
-    # Define the directories containing the data
-    filtered_dir = "dataset/filtered_imgs/"
-    output_dir = "dataset/data_splits/"
+    if os.path.exists(training_results):
+        os.remove(training_results)
 
     classified = set()
 
-    for cat in categories:
+    for cat in classes:
         target_category = cat
 
-        data_split = get_global_split(filtered_dir,train_ratio=0.70, val_ratio=0.30)
-        counts = binary_split_data(
-            filtered_dir, output_dir, target_category, data_split
-        )
+        data_split = get_global_split(input_dir, train_ratio, val_ratio, classes)
+        counts = binary_split_data(input_dir, output_dir, target_category, data_split)
 
-        # # Count and print images in each directory
-        print(f"{cat} Train Images: {(counts['target_counts']['train'])}")
-        print(f"{cat} Validation Images: {(counts['target_counts']['val'])}")
-        print(f"{cat} Test Images: {(counts['target_counts']['test'])}\n")
-        print(f"other_imgs Train Images: {(counts['other_counts']['train'])}")
-        print(f"other_imgs Validation Images: {(counts['other_counts']['val'])}")
-        print(f"other_imgs Test Images: {(counts['other_counts']['test'])}\n")
-        print(
-            "---------------------------------------------------------------------------------"
-        )
         # Call the function to get the datasets
         train_data, val_data = get_datasets(train_dir, val_dir)
 
-        if count > 0 and count != len(categories) - 1:
+        if count > 0 and count != len(classes) - 1:
             train_data = filter_out_dataloader_imgs(train_data, classified)
             val_data = filter_out_dataloader_imgs(val_data, classified)
-
-        # Specify the batch size for the data loaders
-        batch_size = 64
 
         # Call the function to get the data loaders
         train_loader, val_loader = get_data_loaders(train_data, val_data, batch_size)
 
-        with open(output_file, "a") as f:
+        with open(training_results, "a") as f:
             # Write the formatted output to the file
             f.write(
                 f"********************************{cat} results**********************************************\n\n"
             )
 
         # Train the model and get the loss history
-        train_model(train_loader, val_loader, n_epochs=15, use_wandb=args.use_wandb)
+        train_model(train_loader, val_loader, n_epochs, use_wandb=args.use_wandb)
 
         count += 1
-        classified_dir = "correctly_classified_imgs"
-        for img in os.listdir(classified_dir):
-            classified.add(img)
+        # classified_dir = "correctly_classified_imgs"
+        # for img in os.listdir(classified_dir):
+        #     classified.add(img)
 
-        delete_directory(os.path.join("dataset/", "data_splits"))
-    delete_directory("correctly_classified_imgs")
+        delete_directory(output_dir)
+    # delete_directory("correctly_classified_imgs")
 
 
 if __name__ == "__main__":

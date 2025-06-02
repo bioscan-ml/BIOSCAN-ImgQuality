@@ -5,7 +5,7 @@ import random
 import pandas as pd
 
 
-def get_global_split(filtered_dir, train_ratio=0.70, val_ratio=0.30):
+def get_global_split(filtered_dir, train_ratio, val_ratio, classes):
     """
     Returns a split dict assigning images to train/val/test.
     Prioritizes augmented (aug*) images in train, allowing more original images in val/test.
@@ -17,7 +17,7 @@ def get_global_split(filtered_dir, train_ratio=0.70, val_ratio=0.30):
 
     random.seed(seed)
 
-    for cls in ["empty", "blurry", "fragmented", "valid"]:
+    for cls in classes:
         class_dir = os.path.join(filtered_dir, cls)
         for f in os.listdir(class_dir):
             if not f.endswith(".jpg"):

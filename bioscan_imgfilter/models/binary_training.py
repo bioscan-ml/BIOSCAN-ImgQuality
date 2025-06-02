@@ -1,7 +1,9 @@
+import os
 import torch
 import wandb
 from tqdm import tqdm
 from torch.optim.lr_scheduler import ReduceLROnPlateau
+import yaml
 from bioscan_imgfilter.models.training_helperFunctions import (
     initialize_binary_model,
     get_binary_loss_fn,
@@ -19,16 +21,28 @@ from sklearn.metrics import (
     accuracy_score,
 )
 
+config_path = "bioscan_imgfilter/data_processing/config.yaml"
+with open(config_path, "r") as file:
+    cfg = yaml.safe_load(file)
 
-def train_model(train_loader, val_loader, n_epochs=3, use_wandb=False):
+ckpt_path = cfg["binary"]["ckpt_path"]
+os.makedirs("checkpoints", exist_ok=True)
+
+
+def train_model(train_loader, val_loader, n_epochs, use_wandb=False):
+
+    lr = cfg["global_finetuning_settings"]["learning_rate"]
+    weight_decay = cfg["global_finetuning_settings"]["weight_decay"]
+    patience = cfg["global_finetuning_settings"]["lr_scheduler_patience"]
+    factor = cfg["global_finetuning_settings"]["lr_decay"]
 
     set_seed(seed=42)
 
     # Initialize the model,loss, optimizer,and training step function
     model, device = initialize_binary_model()
     loss_fn = get_binary_loss_fn()
-    optimizer = torch.optim.AdamW(model.parameters(), lr=0.001, weight_decay=1e-6)
-    scheduler = ReduceLROnPlateau(optimizer, "min", patience=2, factor=0.1)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
+    scheduler = ReduceLROnPlateau(optimizer, "min", patience=patience, factor=factor)
 
     epoch_train_loss = []
     epoch_val_loss = []
@@ -42,7 +56,7 @@ def train_model(train_loader, val_loader, n_epochs=3, use_wandb=False):
     if use_wandb:
         wandb.init(
             # track hyperparameters and run metadata
-            config={"learning_rate": 0.001},
+            config={"learning_rate": lr},
         )
 
     # Loop through each epoch
@@ -71,10 +85,10 @@ def train_model(train_loader, val_loader, n_epochs=3, use_wandb=False):
             all_train_targets.extend(target_labels_batch.cpu().numpy())
             all_train_predictions.extend(predicted_labels.cpu().numpy())
 
-            if epoch == n_epochs - 1:
-                classified_arr = save_classified_imgs(
-                    input_batch, predicted_labels, target_labels_batch, path
-                )
+            # if epoch == n_epochs - 1:
+            #     classified_arr = save_classified_imgs(
+            #         input_batch, predicted_labels, target_labels_batch, path
+            #     )
 
         train_accuracy = accuracy_score(all_train_targets, all_train_predictions)
         train_f1_score = f1_score(all_train_targets, all_train_predictions)
@@ -182,7 +196,7 @@ def train_model(train_loader, val_loader, n_epochs=3, use_wandb=False):
                         "optimizer_state_dict": optimizer.state_dict(),
                         "loss": best_loss,
                     },
-                    "checkpoints/best_binary_checkpoint.pth",
+                    ckpt_path,
                 )
 
         scheduler.step(total_val_loss)
@@ -193,4 +207,4 @@ def train_model(train_loader, val_loader, n_epochs=3, use_wandb=False):
     # Finish the wandb run
     if use_wandb:
         wandb.finish()
-    return classified_arr
+    # return classified_arr

@@ -3,19 +3,25 @@ import os
 import torch
 from torchvision import transforms
 from PIL import Image
-from shutil import copy2  # to copy images with metadata
+from shutil import copy2
+import yaml
 
 # Import model initializer
-from bioscan_imgfilter.models.training_helperFunctions import initialize_multi_class_label_model
+from bioscan_imgfilter.models.training_helperFunctions import (
+    initialize_multi_class_label_model,
+)
 
 # Initialize model and optimizer
 model, device = initialize_multi_class_label_model(n_classes=4)
 optimizer = torch.optim.AdamW(model.parameters(), lr=0.001, weight_decay=1e-6)
 
+# Open config file
+config_path = "bioscan_imgfilter/data_processing/config.yaml"
+with open(config_path, "r") as file:
+    cfg = yaml.safe_load(file)
+
 # Load checkpoint
-checkpoint = torch.load(
-    "checkpoints/best_multiclass_checkpoint.pth", map_location=device
-)
+checkpoint = torch.load(cfg["multiclass"]["ckpt_path"], map_location=device)
 model.load_state_dict(checkpoint["model_state_dict"])
 optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
 model.eval()
@@ -31,7 +37,7 @@ transform = transforms.Compose(
 
 
 def classify_images_in_folder(input_dir, output_dir=None, confidence_threshold=0.0):
-    categories = ["blurry", "empty", "fragmented", "valid"]
+    categories = cfg["global_classes"]["classes"]
 
     if output_dir:
         os.makedirs(output_dir, exist_ok=True)
@@ -73,5 +79,4 @@ if __name__ == "__main__":
     args = parser.parse_args()
     input_dir = os.path.expanduser(args.input)
     output_dir = os.path.expanduser(args.output)
-
     classify_images_in_folder(input_dir, output_dir, confidence_threshold=0.7)
