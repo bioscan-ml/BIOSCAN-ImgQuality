@@ -7,8 +7,8 @@ from bioscan_imgfilter.data_processing.data_splits import (
 )
 from bioscan_imgfilter.utils.helper_functions import delete_directory
 from bioscan_imgfilter.data_processing.dataloaders import get_data_loaders, get_datasets
-from bioscan_imgfilter.models.binary_training import train_model
-from bioscan_imgfilter.models.training_helperFunctions import filter_out_dataloader_imgs
+from bioscan_imgfilter.models.binary_main_train_eval import main_train_eval
+from bioscan_imgfilter.models.train_helper_functions import filter_out_dataloader_imgs
 
 
 def main():
@@ -79,7 +79,7 @@ def main():
             )
 
         # Train the model and get the loss history
-        train_model(train_loader, val_loader, n_epochs, use_wandb=args.use_wandb)
+        main_train_eval(train_loader, val_loader, n_epochs, use_wandb=args.use_wandb)
 
         count += 1
         # classified_dir = "correctly_classified_imgs"

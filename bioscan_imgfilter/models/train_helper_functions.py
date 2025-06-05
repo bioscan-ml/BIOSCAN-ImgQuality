@@ -1,11 +1,20 @@
 import os
 import random
+from sklearn.metrics import (
+    classification_report,
+    confusion_matrix,
+    f1_score,
+    multilabel_confusion_matrix,
+    precision_score,
+    recall_score,
+)
 import torch
 import torchvision.models as models
 from torchvision.models import ResNet18_Weights
 import torchvision.transforms as T
 import torch.nn as nn
 import numpy as np
+import yaml
 
 
 def set_seed(seed=42):
@@ -17,23 +26,44 @@ def set_seed(seed=42):
     torch.backends.cudnn.benchmark = False
 
 
-# Training step for neural network
-def train_step(model, optimizer, loss_fn, input_data, target_labels):
+def open_config(config_path):
+    with open(config_path, "r") as file:
+        cfg = yaml.safe_load(file)
+    return cfg
 
-    # enter train mode
-    model.train()
 
-    # make prediction
-    input_predictions = model(input_data)
+def write_training_results(output_file, metrics, total_val_loss, epoch):
+    val_f1_score, precision, recall, conf_matrix, class_report = metrics
+    if os.path.isfile(output_file):
+        os.remove(output_file)
 
-    # compute loss
-    loss = loss_fn(input_predictions, target_labels)
+    # Open the file in append mode to add content without overwriting
+    with open(output_file, "a") as f:
+        # Write the formatted output to the file
+        f.write(
+            f"Epoch: {epoch+1}, Val Loss: {total_val_loss:.4f} "
+            f"Val F1 Score: {val_f1_score:.4f}, Val Precision Score: {precision:.4f}, Val Recall Score: {recall:.4f}, "
+            f"\nConfusion matrix:\n{conf_matrix}\n"
+            f"{class_report}\n\n"
+        )
 
-    loss.backward()
-    optimizer.step()
-    optimizer.zero_grad()
 
-    return loss
+def compute_metrics(all_val_targets, all_val_predictions, exclusive_cls=True):
+    # Calculate validation metrics
+    val_f1_score = f1_score(all_val_targets, all_val_predictions, average="weighted")
+    # val_accuracy = accuracy_score(all_val_targets, all_val_predictions)
+    precision = precision_score(
+        all_val_targets, all_val_predictions, average="weighted"
+    )
+    recall = recall_score(all_val_targets, all_val_predictions, average="weighted")
+
+    if exclusive_cls:
+        conf_matrix = multilabel_confusion_matrix(all_val_targets, all_val_predictions)
+    else:
+        conf_matrix = confusion_matrix(all_val_targets, all_val_predictions)
+    class_report = classification_report(all_val_targets, all_val_predictions)
+
+    return val_f1_score, precision, recall, conf_matrix, class_report
 
 
 # Initialize a ResNet18 model with a custom final layer.

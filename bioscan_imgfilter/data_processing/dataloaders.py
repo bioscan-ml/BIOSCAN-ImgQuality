@@ -38,7 +38,7 @@ class ImageFolderWithPaths(datasets.ImageFolder):
     def __getitem__(self, index):
         image, label = super().__getitem__(index)
         path, _ = self.imgs[index]  # self.imgs[index] is (path, label)
-        return image, label, path  # path is now a clean string
+        return image, label,path # path is now a clean string
 
 
 def get_transforms():

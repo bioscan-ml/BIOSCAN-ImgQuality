@@ -7,7 +7,7 @@ from shutil import copy2
 import yaml
 
 # Import model initializer
-from bioscan_imgfilter.models.training_helperFunctions import (
+from bioscan_imgfilter.models.train_helper_functions import (
     initialize_multi_class_label_model,
 )
 

@@ -9,7 +9,7 @@ global_paths:
 
 global_finetuning_settings:
   batch_size: 64
-  n_epochs: 15
+  n_epochs: 1
   train_ratio: 0.70
   val_ratio: 0.30
   learning_rate: 0.001

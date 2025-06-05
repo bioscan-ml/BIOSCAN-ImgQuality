@@ -1,7 +1,7 @@
 import argparse
 import os
 import yaml
-from bioscan_imgfilter.models.multilabel_training import train_model
+from bioscan_imgfilter.models.multilabel_main_train_eval import main_train_eval
 from bioscan_imgfilter.data_processing.dataloaders import (
     get_data_loaders,
     get_multilabel_datasets,
@@ -84,7 +84,7 @@ def main():
     train_loader, val_loader = get_data_loaders(train_data, val_data, batch_size)
 
     # Train the model and get the loss history
-    train_model(train_loader, val_loader, n_epochs, n_classes, use_wandb=args.use_wandb)
+    main_train_eval(train_loader, val_loader, n_epochs, n_classes, use_wandb=args.use_wandb)
 
     delete_directory(output_dir)
 
