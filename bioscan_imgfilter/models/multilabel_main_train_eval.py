@@ -8,9 +8,7 @@ from bioscan_imgfilter.models.train_helper_functions import (
     initialize_multi_class_label_model,
     open_config,
     set_seed,
-    write_training_results,
 )
-
 
 config_path = "bioscan_imgfilter/data_processing/config.yaml"
 cfg = open_config(config_path)
@@ -19,19 +17,18 @@ ckpt_path = cfg["multilabel"]["ckpt_path"]
 os.makedirs("checkpoints", exist_ok=True)
 
 
-def main_train_eval(
-    train_loader, val_loader, n_epochs, n_classes, use_wandb=False
-):
+def main_train_eval(train_loader, val_loader, n_epochs, use_wandb=False):
 
-    lr = cfg["global_finetuning_settings"]["learning_rate"]
-    weight_decay = cfg["global_finetuning_settings"]["weight_decay"]
-    patience = cfg["global_finetuning_settings"]["lr_scheduler_patience"]
-    factor = cfg["global_finetuning_settings"]["lr_decay"]
-    output_file = cfg["global_paths"]["training_results"]
+    lr = cfg["multilabel"]["learning_rate"]
+    weight_decay = cfg["multilabel"]["weight_decay"]
+    patience = cfg["multilabel"]["lr_scheduler_patience"]
+    factor = cfg["multilabel"]["lr_decay"]
+    dropout = cfg["multilabel"]["dropout"]
+    n_classes = cfg["global_classes"]["n_classes"]
 
     set_seed(seed=42)
     # Initialize the model, loss, optimizer, and training step function
-    model, device = initialize_multi_class_label_model(n_classes=n_classes)
+    model, device = initialize_multi_class_label_model(dropout, n_classes)
     loss_fn = torch.nn.BCEWithLogitsLoss()
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
     scheduler = ReduceLROnPlateau(optimizer, "min", patience=patience, factor=factor)
@@ -40,6 +37,9 @@ def main_train_eval(
     # Initialize variables for tracking the best model weights and loss
     best_model_wts = model.state_dict()
     best_loss = float("inf")
+    best_epoch = 0
+    best_val_class_report = None
+    best_val_conf_matrix = None
 
     if use_wandb:
         wandb.init(
@@ -53,34 +53,19 @@ def main_train_eval(
             model, train_loader, loss_fn, act_fn, optimizer, device, mode="multilabel"
         )
 
-        # Calculate metrics
-        metrics = compute_metrics(
-            all_train_targets, all_train_preds, exclusive_cls=True
-        )
-        train_f1_score, precision, recall, conf_matrix, class_report = metrics
-
-        print(
-            f"Epoch: {epoch+1}, Val Loss: {total_train_loss:.4f} "
-            f"Train F1 Score: {train_f1_score:.4f}, Train Precision: {precision:.4f}, Train Recall: {recall:.4f}, "
-        )
-
         # Validation
-        total_val_loss, all_val_targets, all_val_preds = evaluation(
+        total_val_loss, all_val_targets, all_val_preds, _, _ = evaluation(
             model, val_loader, loss_fn, act_fn, device, mode="multilabel"
         )
-        metrics = compute_metrics(all_val_targets, all_val_preds, exclusive_cls=True)
+        val_conf_matrix, val_class_report = compute_metrics(
+            all_val_targets, all_val_preds, exclusive_cls=True
+        )
 
-        if epoch == n_epochs - 1:
-            write_training_results(output_file, metrics, total_val_loss, epoch)
-
-        val_f1_score, precision, recall, conf_matrix, class_report = metrics
         print(
-            # f"Epoch: {epoch+1}, Val Loss: {total_val_loss:.4f}, Val Accuracy: {val_accuracy*100:.4f}%, "
-            f"Val F1 Score: {val_f1_score:.4f}, Val Precision: {precision:.4f}, Val Recall: {recall:.4f}, "
-            f"\nConfusion Matrix:\n",
-            conf_matrix,
-            f"\n",
-            class_report,
+            f"Epoch: {epoch+1}\n"
+            f"Val Loss: {total_val_loss:.4f}\n "
+            f"Val Class Report: {val_class_report}\n",
+            f"Val Confusion Matrix\n {val_conf_matrix}\n",
         )
 
         if use_wandb:
@@ -88,18 +73,16 @@ def main_train_eval(
                 {
                     "epoch": epoch + 1,
                     "train_loss": total_train_loss,
-                    "train_f1_score": train_f1_score,
-                    "val_loss": total_val_loss,
-                    "val_f1_score": val_f1_score,
-                    "val_precision": precision,
-                    "val_recall": recall,
                     "val_loss": total_val_loss,
                 }
             )
 
         if total_val_loss < best_loss:
             best_loss = total_val_loss
+            best_epoch = epoch + 1
             best_model_wts = model.state_dict()
+            best_val_class_report = val_class_report
+            best_val_conf_matrix = val_conf_matrix
 
             # Save checkpoint
             torch.save(
@@ -119,3 +102,10 @@ def main_train_eval(
 
     if use_wandb:
         wandb.finish()
+
+    return {
+        "best_epoch": best_epoch,
+        "best_val_loss": round(best_loss, 4),
+        "val_class_report": best_val_class_report,
+        "val_conf_matrix": best_val_conf_matrix,
+    }

@@ -4,21 +4,24 @@ import torch
 from torchvision import transforms
 from PIL import Image
 from shutil import copy2
-import yaml
 
 # Import model initializer
 from bioscan_imgfilter.models.train_helper_functions import (
     initialize_multi_class_label_model,
+    open_config,
 )
 
-# Initialize model and optimizer
-model, device = initialize_multi_class_label_model(n_classes=4)
-optimizer = torch.optim.AdamW(model.parameters(), lr=0.001, weight_decay=1e-6)
-
-# Open config file
 config_path = "bioscan_imgfilter/data_processing/config.yaml"
-with open(config_path, "r") as file:
-    cfg = yaml.safe_load(file)
+cfg = open_config(config_path)
+
+dropout = cfg["global_finetuning_settings"]["droput"]
+n_classes = cfg["global_classes"]["n_classes"]
+lr = cfg["global_finetuning_settings"]["learning_rate"]
+weight_decay = cfg["global_finetuning_settings"]["weight_decay"]
+
+# Initialize model and optimizer
+model, device = initialize_multi_class_label_model(dropout, n_classes)
+optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
 
 # Load checkpoint
 checkpoint = torch.load(cfg["multiclass"]["ckpt_path"], map_location=device)

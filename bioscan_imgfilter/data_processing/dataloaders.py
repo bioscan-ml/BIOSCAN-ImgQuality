@@ -18,8 +18,7 @@ class MultiLabelDataset(Dataset):
 
     def __getitem__(self, idx):
         row = self.dataframe.iloc[idx]
-        just_img_name = os.path.basename(row["filename"])
-        img_path = os.path.join(self.root_dir, just_img_name)
+        img_path = os.path.join(self.root_dir, row["filename"])
 
         # Load and transform image
         image = Image.open(img_path).convert("RGB")
@@ -32,13 +31,29 @@ class MultiLabelDataset(Dataset):
         return image, labels, img_path
 
 
-class ImageFolderWithPaths(datasets.ImageFolder):
-    """Custom dataset that returns image paths along with the images and labels."""
+class SingleLabelDataset(Dataset):
+    def __init__(self, csv_file, root_dir, transform=None):
+        self.df = pd.read_csv(csv_file)
+        self.root_dir = root_dir
+        self.transform = transform
 
-    def __getitem__(self, index):
-        image, label = super().__getitem__(index)
-        path, _ = self.imgs[index]  # self.imgs[index] is (path, label)
-        return image, label,path # path is now a clean string
+        self.class_to_idx = {
+            cls: idx for idx, cls in enumerate(sorted(self.df["label"].unique()))
+        }
+
+    def __len__(self):
+        return len(self.df)
+
+    def __getitem__(self, idx):
+        row = self.df.iloc[idx]
+        img_path = os.path.join(self.root_dir, row["filename"])
+        label = self.class_to_idx[row["label"]]
+
+        image = Image.open(img_path).convert("RGB")
+        if self.transform:
+            image = self.transform(image)
+
+        return image, torch.tensor(label), img_path
 
 
 def get_transforms():
@@ -65,25 +80,26 @@ def get_transforms():
 
 
 # For all models that have mutually exclusive classes
-def get_datasets(train_dir, val_dir):
+def get_single_label_datasets(train_anns_csv, val_anns_csv, filtered_dir):
 
     train_transforms, val_transforms = get_transforms()
 
-    # Create datasets
-    train_data = ImageFolderWithPaths(train_dir, transform=train_transforms)
-    val_data = ImageFolderWithPaths(val_dir, transform=val_transforms)
+    train_data = SingleLabelDataset(
+        train_anns_csv, filtered_dir, transform=train_transforms
+    )
+    val_data = SingleLabelDataset(val_anns_csv, filtered_dir, transform=val_transforms)
 
     return train_data, val_data
 
 
 # Forthe multilabel model which has mutually inclusive classes
-def get_multilabel_datasets(train_anns_csv, val_anns_csv, train_dir, val_dir):
+def get_multilabel_datasets(train_anns_csv, val_anns_csv, filtered_dir):
 
     train_transforms, val_transforms = get_transforms()
     train_data = MultiLabelDataset(
-        train_anns_csv, train_dir, transform=train_transforms
+        train_anns_csv, filtered_dir, transform=train_transforms
     )
-    val_data = MultiLabelDataset(val_anns_csv, val_dir, transform=val_transforms)
+    val_data = MultiLabelDataset(val_anns_csv, filtered_dir, transform=val_transforms)
 
     return train_data, val_data
 

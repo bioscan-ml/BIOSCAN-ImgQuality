@@ -1,14 +1,27 @@
 import os
 import argparse
-import yaml
+
+import pandas as pd
+from sklearn.metrics import confusion_matrix
+from bioscan_imgfilter.data_processing.annotate_data import (
+    binary_annotate_data,
+    update_annotation_labels_and_filter_val,
+)
 from bioscan_imgfilter.data_processing.data_splits import (
-    binary_split_data,
     get_global_split,
+    split_to_csv,
 )
 from bioscan_imgfilter.utils.helper_functions import delete_directory
-from bioscan_imgfilter.data_processing.dataloaders import get_data_loaders, get_datasets
+from bioscan_imgfilter.data_processing.dataloaders import (
+    get_data_loaders,
+    get_single_label_datasets,
+)
 from bioscan_imgfilter.models.binary_main_train_eval import main_train_eval
-from bioscan_imgfilter.models.train_helper_functions import filter_out_dataloader_imgs
+from bioscan_imgfilter.models.train_helper_functions import (
+    assign_labels,
+    compute_metrics,
+    open_config,
+)
 
 
 def main():
@@ -19,17 +32,15 @@ def main():
     parser.add_argument(
         "--use_wandb", type=bool, default=False, help="Enable wandb logging"
     )
+
     args = parser.parse_args()
 
     config_path = "bioscan_imgfilter/data_processing/config.yaml"
-    with open(config_path, "r") as file:
-        cfg = yaml.safe_load(file)
+    cfg = open_config(config_path)
 
-    # define image directories
+    # Define image directories
     input_dir = cfg["global_paths"]["src_dir"]
     output_dir = cfg["global_paths"]["dst_dir"]
-    train_dir = cfg["global_paths"]["train_dir"]
-    val_dir = cfg["global_paths"]["val_dir"]
     training_results = cfg["global_paths"]["training_results"]
 
     # Define split ratios
@@ -43,51 +54,100 @@ def main():
     batch_size = cfg["global_finetuning_settings"]["batch_size"]
     n_epochs = cfg["global_finetuning_settings"]["n_epochs"]
 
-    # delete previous runs misclassified directory
-    misclassified_dir = cfg["global_paths"]["misclassified_dir"]
-    if os.path.exists(misclassified_dir):
-        delete_directory(misclassified_dir)
-
-    count = 0
+    # Define annotations
+    img_anns = cfg["binary"]["img_anns"]
+    train_anns_pth = cfg["global_paths"]["train_anns_pth"]
+    val_anns_pth = cfg["global_paths"]["val_anns_pth"]
+    test_anns_pth = cfg["global_paths"]["test_anns_pth"]
+    cls_label_map = cfg["global_classes"]["class_label_map"]
 
     # Remove existing training results file if it exists
     if os.path.exists(training_results):
         os.remove(training_results)
 
-    classified = set()
+    count = 0
+    classified = []
+    true_labels = []
+    pred_labels = []
+    checker = 0
 
-    for cat in classes:
-        target_category = cat
+    ann_splits = [train_anns_pth, val_anns_pth, test_anns_pth]
 
-        data_split = get_global_split(input_dir, train_ratio, val_ratio, classes)
-        counts = binary_split_data(input_dir, output_dir, target_category, data_split)
+    # Split data
+    binary_annotate_data(input_dir, img_anns, classes, classes[0])
 
-        # Call the function to get the datasets
-        train_data, val_data = get_datasets(train_dir, val_dir)
+    train_df, val_df, test_df = get_global_split(
+        train_ratio, val_ratio, img_anns, output_dir, seed=42
+    )
+    train_df, val_df, test_df = split_to_csv(
+        train_df, val_df, test_df, train_anns_pth, val_anns_pth, test_anns_pth
+    )
 
-        if count > 0 and count != len(classes) - 1:
-            train_data = filter_out_dataloader_imgs(train_data, classified)
-            val_data = filter_out_dataloader_imgs(val_data, classified)
+    for i in range(len(classes) - 1):
+
+        if count > 0:
+            update_annotation_labels_and_filter_val(
+                ann_splits, val_anns_pth, classified, classes[i]
+            )
+
+        # Get the datasets
+        train_data, val_data = get_single_label_datasets(
+            train_anns_pth, val_anns_pth, input_dir
+        )
 
         # Call the function to get the data loaders
         train_loader, val_loader = get_data_loaders(train_data, val_data, batch_size)
 
-        with open(training_results, "a") as f:
-            # Write the formatted output to the file
-            f.write(
-                f"********************************{cat} results**********************************************\n\n"
-            )
+        print(f"Imgs in Val Data: {len(val_data)}")
 
         # Train the model and get the loss history
-        main_train_eval(train_loader, val_loader, n_epochs, use_wandb=args.use_wandb)
+        results = main_train_eval(
+            train_loader,
+            val_loader,
+            n_epochs,
+            mode="pipelined",
+            use_wandb=args.use_wandb,
+        )
+
+        # Get the classified img paths, predicted, and true labels
+        classified_pth_pred_true = list(results["best_classified_imgs"])
+
+        # Get the classified img paths
+        classified += [r["path"] for r in classified_pth_pred_true]
+
+        # Assign imgs their corresponding labels
+        true_labels, pred_labels = assign_labels(
+            classified_pth_pred_true, count, true_labels, pred_labels, cls_label_map
+        )
 
         count += 1
-        # classified_dir = "correctly_classified_imgs"
-        # for img in os.listdir(classified_dir):
-        #     classified.add(img)
 
-        delete_directory(output_dir)
-    # delete_directory("correctly_classified_imgs")
+    # Get the remaining img paths, predicted, and true labels
+    unclassified_pth_pred_true = list(results["best_unclassified_imgs"])
+
+    # Assign imgs their corresponding labels
+    true_labels, pred_labels = assign_labels(
+        unclassified_pth_pred_true, count, true_labels, pred_labels, cls_label_map
+    )
+
+    # for empty, blurry, fragmented, valid
+    cm = confusion_matrix(true_labels, pred_labels, labels=[0, 1, 2, 3])
+    val_conf_matrix, val_class_report = compute_metrics(
+        true_labels, pred_labels, exclusive_cls=False
+    )
+
+    with open(training_results, "a") as f:
+        # Write the formatted output to the file
+        f.write(
+            f"\nConf Matrix: \n{val_conf_matrix} \n\n"
+            f"Class Report: \n{val_class_report} \n\n"
+        )
+
+    print(cm)
+    print("CLASSIFIED:", checker)
+
+    delete_directory(output_dir)
+    os.remove(img_anns)
 
 
 if __name__ == "__main__":

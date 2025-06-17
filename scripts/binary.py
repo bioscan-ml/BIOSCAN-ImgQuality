@@ -1,13 +1,20 @@
 import os
 import argparse
+from bioscan_imgfilter.data_processing.annotate_data import binary_annotate_data
 from bioscan_imgfilter.data_processing.data_splits import (
-    binary_split_data,
     get_global_split,
+    split_to_csv,
 )
 from bioscan_imgfilter.models.binary_main_train_eval import main_train_eval
+from bioscan_imgfilter.models.train_helper_functions import (
+    open_config,
+    write_training_results,
+)
 from bioscan_imgfilter.utils.helper_functions import delete_directory
-from bioscan_imgfilter.data_processing.dataloaders import get_data_loaders, get_datasets
-import yaml
+from bioscan_imgfilter.data_processing.dataloaders import (
+    get_data_loaders,
+    get_single_label_datasets,
+)
 
 
 def main():
@@ -22,60 +29,70 @@ def main():
     args = parser.parse_args()
 
     config_path = "bioscan_imgfilter/data_processing/config.yaml"
-    with open(config_path, "r") as file:
-        cfg = yaml.safe_load(file)
+    cfg = open_config(config_path)
 
     # Define the directories containing the data
-    train_dir = cfg["global_paths"]["train_dir"]
-    val_dir = cfg["global_paths"]["val_dir"]
     input_dir = cfg["global_paths"]["src_dir"]
     output_dir = cfg["global_paths"]["dst_dir"]
 
-    # Define training results storage and categories
+    # Define training results storage and finetuning details
     training_results = cfg["global_paths"]["training_results"]
     classes = cfg["global_classes"]["classes"]
+    batch_size = cfg["global_finetuning_settings"]["batch_size"]
+    n_epochs = cfg["global_finetuning_settings"]["n_epochs"]
 
     # Define split ratios
     train_ratio = cfg["global_finetuning_settings"]["train_ratio"]
     val_ratio = cfg["global_finetuning_settings"]["val_ratio"]
 
-    # delete previous runs misclassified directory
-    misclassified_dir = cfg["global_paths"]["misclassified_dir"]
-    if os.path.exists(misclassified_dir):
-        delete_directory(misclassified_dir)
+    # Define annotations
+    img_anns = cfg["binary"]["img_anns"]
+    train_anns_pth = cfg["global_paths"]["train_anns_pth"]
+    val_anns_pth = cfg["global_paths"]["val_anns_pth"]
+    test_anns_pth = cfg["global_paths"]["test_anns_pth"]
 
     # Remove existing training results file if it exists
     if os.path.exists(training_results):
         os.remove(training_results)
 
-    for cat in classes:
-        target_category = cat
-        # Get paths for different data splits
-        data_split = get_global_split(input_dir, train_ratio, val_ratio, classes)
-        counts = binary_split_data(input_dir, output_dir, target_category, data_split)
+    for target_cls in classes:
 
-        # Call the function to get the datasets
-        train_data, val_data = get_datasets(train_dir, val_dir)
+        # Get data annotations
+        binary_annotate_data(input_dir, img_anns, classes, target_cls)
 
-        # Specify the batch size for the data loaders
-        batch_size = cfg["global_finetuning_settings"]["batch_size"]
-        n_epochs = cfg["global_finetuning_settings"]["n_epochs"]
+        # Split data
+        train_df, val_df, test_df = get_global_split(
+            train_ratio, val_ratio, img_anns, output_dir, seed=42
+        )
+        train_df, val_df, test_df = split_to_csv(
+            train_df, val_df, test_df, train_anns_pth, val_anns_pth, test_anns_pth
+        )
 
-        # Call the function to get the data loaders
+        # Get the datasets
+        train_data, val_data = get_single_label_datasets(
+            train_anns_pth, val_anns_pth, input_dir
+        )
+
+        # Get the data loaders
         train_loader, val_loader = get_data_loaders(train_data, val_data, batch_size)
+
+        # Train the model and get the loss history
+        results = main_train_eval(
+            train_loader, val_loader, n_epochs, mode="binary", use_wandb=args.use_wandb
+        )
 
         with open(training_results, "a") as f:
             # Write the formatted output to the file
             f.write(
-                f"********************************{cat} results**********************************************\n\n"
+                f"********************************{target_cls} results**********************************************\n\n"
             )
+        write_training_results(training_results, results)
 
-        # Train the model and get the loss history
-        main_train_eval(train_loader, val_loader, n_epochs, use_wandb=args.use_wandb)
-
+        # Delete the datasplit
         delete_directory(output_dir)
 
-    # delete_directory("correctly_classified_imgs")
+    # Delete the target class vs others annotations
+    os.remove(img_anns)
 
 
 if __name__ == "__main__":

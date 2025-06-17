@@ -1,13 +1,5 @@
 import os
 import random
-from sklearn.metrics import (
-    classification_report,
-    confusion_matrix,
-    f1_score,
-    multilabel_confusion_matrix,
-    precision_score,
-    recall_score,
-)
 import torch
 import torchvision.models as models
 from torchvision.models import ResNet18_Weights
@@ -15,6 +7,11 @@ import torchvision.transforms as T
 import torch.nn as nn
 import numpy as np
 import yaml
+from sklearn.metrics import (
+    classification_report,
+    confusion_matrix,
+    multilabel_confusion_matrix,
+)
 
 
 def set_seed(seed=42):
@@ -32,30 +29,32 @@ def open_config(config_path):
     return cfg
 
 
-def write_training_results(output_file, metrics, total_val_loss, epoch):
-    val_f1_score, precision, recall, conf_matrix, class_report = metrics
-    if os.path.isfile(output_file):
-        os.remove(output_file)
-
+def write_training_results(output_file, results):
     # Open the file in append mode to add content without overwriting
     with open(output_file, "a") as f:
         # Write the formatted output to the file
         f.write(
-            f"Epoch: {epoch+1}, Val Loss: {total_val_loss:.4f} "
-            f"Val F1 Score: {val_f1_score:.4f}, Val Precision Score: {precision:.4f}, Val Recall Score: {recall:.4f}, "
-            f"\nConfusion matrix:\n{conf_matrix}\n"
-            f"{class_report}\n\n"
+            f"\nBest Epoch: {results['best_epoch']} "
+            f"\nBest Val Loss: {results['best_val_loss']} "
+            f"\nBest Classification Report:\n\n{results['val_class_report']} "
+            f"\nBest Confusion Matrix:\n{results['val_conf_matrix']}\n\n"
+            # f"\nBest Correctly Classified:\n{results['best_correctly_classified_imgs']}\n\n"
         )
 
 
+def assign_labels(
+    img_pth_pred_true, pred_label, true_labels, pred_labels, cls_label_map
+):
+    for r in img_pth_pred_true:
+        class_name = r["path"].split("/")[0]
+        r["true"] = cls_label_map.get(class_name, -1)  # Default to -1 if unknown
+        r["pred"] = pred_label
+        true_labels.append(r["true"])
+        pred_labels.append(r["pred"])
+    return true_labels, pred_labels
+
+
 def compute_metrics(all_val_targets, all_val_predictions, exclusive_cls=True):
-    # Calculate validation metrics
-    val_f1_score = f1_score(all_val_targets, all_val_predictions, average="weighted")
-    # val_accuracy = accuracy_score(all_val_targets, all_val_predictions)
-    precision = precision_score(
-        all_val_targets, all_val_predictions, average="weighted"
-    )
-    recall = recall_score(all_val_targets, all_val_predictions, average="weighted")
 
     if exclusive_cls:
         conf_matrix = multilabel_confusion_matrix(all_val_targets, all_val_predictions)
@@ -63,11 +62,11 @@ def compute_metrics(all_val_targets, all_val_predictions, exclusive_cls=True):
         conf_matrix = confusion_matrix(all_val_targets, all_val_predictions)
     class_report = classification_report(all_val_targets, all_val_predictions)
 
-    return val_f1_score, precision, recall, conf_matrix, class_report
+    return conf_matrix, class_report
 
 
 # Initialize a ResNet18 model with a custom final layer.
-def initialize_binary_model():
+def initialize_binary_model(dropout):
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
     model = models.resnet18(weights=ResNet18_Weights.DEFAULT)
@@ -86,7 +85,7 @@ def initialize_binary_model():
     # Add a new final layer
     num_filters = model.fc.in_features
     # model.fc = nn.Linear(num_filters, 1)
-    model.fc = nn.Sequential(nn.Dropout(0.4), nn.Linear(num_filters, 1))
+    model.fc = nn.Sequential(nn.Dropout(dropout), nn.Linear(num_filters, 1))
 
     # Move model to device
     model = model.to(device)
@@ -95,7 +94,7 @@ def initialize_binary_model():
 
 
 # Initialize a ResNet18 model with a custom final layer.
-def initialize_multi_class_label_model(n_classes):
+def initialize_multi_class_label_model(dropout, n_classes):
     device = "cuda" if torch.cuda.is_available() else "cpu"
     model = models.resnet18(weights=ResNet18_Weights.DEFAULT)
 
@@ -109,8 +108,7 @@ def initialize_multi_class_label_model(n_classes):
 
     # Add a new final layer
     num_filters = model.fc.in_features
-    # model.fc = nn.Sequential(nn.Dropout(0.4), nn.Linear(num_filters, n_classes))
-    model.fc = nn.Linear(num_filters, n_classes)
+    model.fc = nn.Sequential(nn.Dropout(dropout), nn.Linear(num_filters, n_classes))
 
     # Move model to device
     model = model.to(device)

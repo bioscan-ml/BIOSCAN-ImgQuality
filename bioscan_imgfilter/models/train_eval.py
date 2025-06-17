@@ -7,9 +7,11 @@ def evaluation(model, val_loader, loss_fn, act_fn, device, mode="binary"):
     total_val_loss = 0
     all_val_predictions = []
     all_val_targets = []
+    classified = []
+    unclassified = []
 
     with torch.no_grad():
-        for input_batch, target_batch,_ in val_loader:
+        for input_batch, target_batch, paths in val_loader:
             input_batch = input_batch.to(device)
 
             # Adjust target formatting based on mode
@@ -31,11 +33,45 @@ def evaluation(model, val_loader, loss_fn, act_fn, device, mode="binary"):
             elif mode == "multiclass":
                 predicted_labels = torch.argmax(logits, dim=1)
 
+            # Detach and convert to CPU numpy
+            preds = predicted_labels.cpu().numpy()
+            targets = target_batch.cpu().numpy()
+
             # Detach for metrics
             all_val_targets.extend(target_batch.cpu().numpy())
             all_val_predictions.extend(predicted_labels.cpu().numpy())
 
-    return total_val_loss, all_val_targets, all_val_predictions
+            if mode == "binary":
+                for i in range(len(paths)):
+                    pred_label = int(preds[i])
+                    true_label = int(targets[i])
+                    relative_path = "/".join(paths[i].split("/")[-2:])
+
+                    if pred_label == 0:
+                        classified.append(
+                            {
+                                "path": relative_path,
+                                "pred": pred_label,
+                                "true": true_label,
+                            }
+                        )
+
+                    else:
+                        unclassified.append(
+                            {
+                                "path": relative_path,
+                                "pred": pred_label,
+                                "true": true_label,
+                            }
+                        )
+
+    return (
+        total_val_loss,
+        all_val_targets,
+        all_val_predictions,
+        classified,
+        unclassified,
+    )
 
 
 def training(model, train_loader, loss_fn, act_fn, optimizer, device, mode="binary"):
@@ -44,7 +80,7 @@ def training(model, train_loader, loss_fn, act_fn, optimizer, device, mode="bina
     all_train_predictions = []
 
     model.train()
-    for input_batch, target_batch,_ in tqdm(train_loader, total=len(train_loader)):
+    for input_batch, target_batch, path in tqdm(train_loader, total=len(train_loader)):
         input_batch = input_batch.to(device)
 
         # Set target format
