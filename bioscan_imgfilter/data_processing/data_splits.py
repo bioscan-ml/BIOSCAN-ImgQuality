@@ -1,6 +1,5 @@
 from collections import defaultdict
 import os
-import shutil
 import random
 import pandas as pd
 from collections import defaultdict
