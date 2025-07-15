@@ -1,7 +1,9 @@
 import os
 from bioscan_imgfilter.data_processing.blur_detection import load_and_process_data
 from bioscan_imgfilter.data_processing.crop_images import process_image
-from bioscan_imgfilter.data_processing.fragmentation import process_fragmentation_images
+from bioscan_imgfilter.data_processing.categorize_augment_data.fragmentation import (
+    process_fragmentation_images,
+)
 
 
 def main():
@@ -22,7 +24,7 @@ def main():
 
     # fragmentation detection
     INPUT_DIR = "dataset/filtered_imgs/invalid_imgs/uncropped_clear_imgs"
-    FRAGMENTATION_DIR = "dataset/filtered_imgs/invalid_imgs"
+    FRAGMENTATION_DIR = "dataset/invalid_imgs"
     VALID_DIR = "dataset/filtered_imgs/valid_imgs"
     directories = ["fragmented_imgs"]  # Make sure this is a list
     margin = 50

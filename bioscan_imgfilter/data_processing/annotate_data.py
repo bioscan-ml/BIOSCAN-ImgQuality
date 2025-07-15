@@ -2,6 +2,7 @@ import os
 import csv
 from collections import defaultdict
 from bioscan_imgfilter.models.train_helper_functions import open_config
+import pandas as pd
 
 
 def multilabel_annotate_data(input_dir, output_dir, classes):
@@ -44,9 +45,6 @@ def multiclass_annotate_data(input_dir, output_dir, classes):
         writer = csv.writer(f)
         writer.writerow(["filename", "label"])
         writer.writerows(annotations)
-
-
-import pandas as pd
 
 
 def update_annotation_labels_and_filter_val(ann_splits, val_anns_pth, classified, cls):
@@ -94,7 +92,7 @@ def binary_annotate_data(input_dir, output_csv, classes, target_cls):
 
 
 def main():
-    config_path = "bioscan_imgfilter/data_processing/config.yaml"
+    config_path = "config.yaml"
     cfg = open_config(config_path)
 
     input_dir = cfg["global_paths"]["src_dir"]

@@ -35,7 +35,7 @@ def main():
 
     args = parser.parse_args()
 
-    config_path = "bioscan_imgfilter/data_processing/config.yaml"
+    config_path = "config.yaml"
     cfg = open_config(config_path)
 
     # Define image directories
@@ -133,7 +133,7 @@ def main():
     # for empty, blurry, fragmented, valid
     cm = confusion_matrix(true_labels, pred_labels, labels=[0, 1, 2, 3])
     val_conf_matrix, val_class_report = compute_metrics(
-        true_labels, pred_labels, exclusive_cls=False
+        true_labels, pred_labels, inclusive_cls=False
     )
 
     with open(training_results, "a") as f:

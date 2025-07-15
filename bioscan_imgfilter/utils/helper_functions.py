@@ -190,10 +190,33 @@ def rename_dir_files(input_dir, prefix):
             os.rename(original_file, new_file_path)
 
 
+def find_and_display_image(image_name, root_dir):
+    found = False
+
+    for dirpath, _, filenames in os.walk(root_dir):
+        for filename in filenames:
+            if filename == image_name:
+                image_path = os.path.join(dirpath, filename)
+                print(f"Found: {image_path}")
+
+                # Display the image
+                img = Image.open(image_path)
+                plt.imshow(img)
+                plt.axis("off")
+                plt.title(image_name)
+                plt.show()
+
+                found = True
+                return  # Stop after first match
+
+    if not found:
+        print(f"{image_name} not found in {root_dir}")
+        
+
 def main():
     input_dir = "dataset/filtered_imgs/invalid_imgs/fragmented_imgs"
     output_dir = "dataset/filtered_imgs/valid_imgs"
-    directory_path = "dataset/filtered_imgs/fragmented_imgs"
+    directory_path = "dataset/test_imgs/cropped_zero_px"
     # remove_duplicate_files_in_dirs(input_dir, output_dir)
     print(count_dir_imgs(directory_path))
 

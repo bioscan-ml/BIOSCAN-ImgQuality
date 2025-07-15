@@ -10,7 +10,7 @@ from bioscan_imgfilter.models.train_helper_functions import (
     set_seed,
 )
 
-config_path = "bioscan_imgfilter/data_processing/config.yaml"
+config_path = "config.yaml"
 cfg = open_config(config_path)
 ckpt_path = cfg["multilabel"]["ckpt_path"]
 os.makedirs("checkpoints", exist_ok=True)
@@ -63,7 +63,7 @@ def main_train_eval(train_loader, val_loader, n_epochs, mode="binary", use_wandb
             evaluation(model, val_loader, loss_fn, act_fn, device, mode="binary")
         )
         val_conf_matrix, val_class_report = compute_metrics(
-            all_val_targets, all_val_preds, exclusive_cls=False
+            all_val_targets, all_val_preds, inclusive_cls=False
         )
 
         print(f"Epoch: {epoch+1}\n")

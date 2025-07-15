@@ -10,7 +10,7 @@ from bioscan_imgfilter.models.train_helper_functions import (
     set_seed,
 )
 
-config_path = "bioscan_imgfilter/data_processing/config.yaml"
+config_path = "config.yaml"
 cfg = open_config(config_path)
 
 ckpt_path = cfg["multilabel"]["ckpt_path"]
@@ -58,7 +58,7 @@ def main_train_eval(train_loader, val_loader, n_epochs, use_wandb=False):
             model, val_loader, loss_fn, act_fn, device, mode="multilabel"
         )
         val_conf_matrix, val_class_report = compute_metrics(
-            all_val_targets, all_val_preds, exclusive_cls=True
+            all_val_targets, all_val_preds, inclusive_cls=True
         )
 
         print(

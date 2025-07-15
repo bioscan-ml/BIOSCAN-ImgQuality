@@ -1,5 +1,5 @@
 global_paths:
-  src_dir: "dataset/filtered_imgs/"
+  src_dir: "dataset/training_imgs"
   dst_dir: "dataset/data_splits/"
 
   train_dir: "dataset/data_splits/train"
@@ -9,9 +9,20 @@ global_paths:
   training_results: "scripts/training_results.txt"
   misclassified_dir: "misclassified_imgs"
 
-  train_anns_pth: "dataset/data_splits/train_annotations.csv"
-  val_anns_pth: "dataset/data_splits/val_annotations.csv"
-  test_anns_pth: "dataset/data_splits/test_annotations.csv"
+  training_annotations: "dataset/metadata/training_annotations.csv"
+  train_anns_pth: "dataset/data_splits/train_annotations"
+  val_anns_pth: "dataset/data_splits/val_annotations"
+  test_anns_pth: "dataset/data_splits/test_annotations"
+
+  bioscan_5m_imgs: "dataset/BIOSCAN_5M_original_256/bioscan5m/images/original_256"
+  bioscan_5m_metadata: "dataset/metadata/BIOSCAN_5M_Insect_Dataset_metadata.csv"
+  cropped_bioscan_5m_imgs: "dataset/BIOSCAN_5M_cropped_256"
+
+test_classes:
+  uncropped: "dataset/test_imgs/uncropped_zero_px"
+  cropped: "dataset/test_imgs/cropped_zero_px"
+  verified_test_anns: "dataset/metadata/verified_imgs_filtered.csv"
+
 
 global_classes:
   classes: ["empty", "blurry", "fragmented", "valid"]
@@ -38,7 +49,7 @@ pipelined:
   lr_decay: 0.1
 
 binary:
-  img_anns: "dataset/binary_anns.csv"
+  img_anns: "dataset/metadata/binary_anns"
   ckpt_path: "checkpoints/best_binary_checkpoint.pth"
   learning_rate: 0.01
   dropout: 0
@@ -48,7 +59,7 @@ binary:
 
 
 multilabel:
-  img_anns: "dataset/multilabel_anns.csv"
+  img_anns: "dataset/metadata/multilabel_anns.csv"
   ckpt_path: "checkpoints/best_multilabel_checkpoint.pth"
   learning_rate: 0.01
   dropout: 0
@@ -57,7 +68,7 @@ multilabel:
   lr_decay: 0.1
 
 multiclass:
-  img_anns: "dataset/multiclass_anns.csv"
+  img_anns: "dataset/metadata/multiclass_anns.csv"
   ckpt_path: "checkpoints/best_multiclass_checkpoint.pth"
   learning_rate: 0.001
   dropout: 0.3

@@ -3,7 +3,10 @@ import shutil
 import cv2
 from PIL import Image
 from bioscan_imgfilter.utils.helper_functions import randomly_select_copy_images
-from fragmentation import detect_edges, too_close_to_edge
+from bioscan_imgfilter.data_processing.categorize_augment_data.fragmentation import (
+    detect_edges,
+    too_close_to_edge,
+)
 
 
 # Process images to isolate those with bounding boxes too close to the edges.

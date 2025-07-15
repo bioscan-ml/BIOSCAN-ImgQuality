@@ -5,6 +5,11 @@ from PIL import Image
 import os
 import pandas as pd
 
+from bioscan_imgfilter.models.train_helper_functions import open_config
+
+config_path = "config.yaml"
+cfg = open_config(config_path)
+
 
 class MultiLabelDataset(Dataset):
     def __init__(self, csv_file, root_dir, transform=None):
@@ -36,10 +41,7 @@ class SingleLabelDataset(Dataset):
         self.df = pd.read_csv(csv_file)
         self.root_dir = root_dir
         self.transform = transform
-
-        self.class_to_idx = {
-            cls: idx for idx, cls in enumerate(sorted(self.df["label"].unique()))
-        }
+        self.class_to_idx = cfg["global_classes"]["class_label_map"]
 
     def __len__(self):
         return len(self.df)

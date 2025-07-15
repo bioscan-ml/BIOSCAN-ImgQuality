@@ -28,7 +28,7 @@ def main():
 
     args = parser.parse_args()
 
-    config_path = "bioscan_imgfilter/data_processing/config.yaml"
+    config_path = "config.yaml"
     cfg = open_config(config_path)
 
     # define image directories

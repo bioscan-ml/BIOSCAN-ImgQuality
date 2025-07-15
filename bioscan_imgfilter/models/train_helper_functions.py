@@ -54,9 +54,9 @@ def assign_labels(
     return true_labels, pred_labels
 
 
-def compute_metrics(all_val_targets, all_val_predictions, exclusive_cls=True):
+def compute_metrics(all_val_targets, all_val_predictions, inclusive_cls=True):
 
-    if exclusive_cls:
+    if inclusive_cls:
         conf_matrix = multilabel_confusion_matrix(all_val_targets, all_val_predictions)
     else:
         conf_matrix = confusion_matrix(all_val_targets, all_val_predictions)
