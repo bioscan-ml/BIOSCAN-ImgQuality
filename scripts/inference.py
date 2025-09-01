@@ -10,25 +10,7 @@ from bioscan_imgfilter.models.train_helper_functions import (
     open_config,
 )
 
-# Setup configuration
-config_path = "config.yaml"
-cfg = open_config(config_path)
 
-dropout = cfg["multiclass"]["dropout"]
-n_classes = cfg["global_classes"]["n_classes"]
-classes = cfg["global_classes"]["classes"]
-categories = cfg["global_classes"]["classes"]
-lr = cfg["multiclass"]["learning_rate"]
-weight_decay = cfg["multiclass"]["weight_decay"]
-
-# Setup model
-model, device = initialize_multi_class_label_model(dropout, n_classes)
-checkpoint = torch.load(cfg["multiclass"]["ckpt_path"], map_location=device)
-model.load_state_dict(checkpoint["model_state_dict"])
-model.eval()
-
-# Transforms
-_, inference_transform = get_transforms()
 
 
 # CSV + Folder Setup
@@ -83,10 +65,31 @@ def classify_images_and_write_csv(csv_file, output_dir, confidence_threshold=0.0
 
 # Run
 if __name__ == "__main__":
-    input_dir = "dataset/init_test_set.csv"
+
+    # Setup configuration
+    config_path = "config.yaml"
+    cfg = open_config(config_path)
+
     output_dir = "dataset/output"
 
-    classify_images_and_write_csv(input_dir, output_dir, confidence_threshold=0.0)
+    csv_file = cfg["test_classes"]["test_anns"]
+    dropout = cfg["multiclass"]["dropout"]
+    n_classes = cfg["global_classes"]["n_classes"]
+    classes = cfg["global_classes"]["classes"]
+    categories = cfg["global_classes"]["classes"]
+    lr = cfg["multiclass"]["learning_rate"]
+    weight_decay = cfg["multiclass"]["weight_decay"]
 
-    # Delete the initial test image csv file, they have been further filtered and have corresponding new csvs
-    os.remove(input_dir)
+    # Setup model
+    model, device = initialize_multi_class_label_model(dropout, n_classes)
+    checkpoint = torch.load(cfg["multiclass"]["ckpt_path"], map_location=device)
+    model.load_state_dict(checkpoint["model_state_dict"])
+    model.eval()
+
+    # Transforms
+    _, inference_transform = get_transforms()
+
+    classify_images_and_write_csv(csv_file, output_dir, confidence_threshold=0.0)
+
+    # Delete the initial test image csv file (optional)
+    # os.remove(csv_file)

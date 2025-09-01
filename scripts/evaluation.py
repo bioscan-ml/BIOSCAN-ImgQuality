@@ -70,7 +70,7 @@ if __name__ == "__main__":
     categories = cfg["global_classes"]["classes"]
     lr = cfg["multilabel"]["learning_rate"]
     weight_decay = cfg["multilabel"]["weight_decay"]
-    verified_test_anns = cfg["test_classes"]["verified_test_anns"]
+    verified_test_anns = cfg["test_classes"]["test_anns"]
 
     # Setup model
     model, device = initialize_multi_class_label_model(dropout, n_classes)

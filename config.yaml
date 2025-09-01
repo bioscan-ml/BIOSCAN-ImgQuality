@@ -30,8 +30,10 @@ verified_imgs:
   json_path: "dataset/metadata/verifications.json"
 
 failed_crop_subset:
+  failed_crop_json: "dataset/metadata/failed_crop_verifications.json"
   failed_crop_anns: "dataset/metadata/failed_crop_anns.csv"
   failed_crop_multiclass_anns: "dataset/metadata/failed_crop_multiclass_anns.csv"
+  failed_crop_binary_anns: "dataset/metadata/failed_crop_binary_anns.csv"
   
 global_classes:
   classes: ["empty", "blurry", "frag", "valid","larvae","overexposed", "multi_insect","bad_colour_balance"]

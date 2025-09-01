@@ -105,12 +105,10 @@ def get_test_images(process_ids: set, source_dir: str, csv_dest_dir: str, img_de
 
                     src_path = os.path.join(dirpath, filename)
 
-                    # writer.writerow([src_path]) # write full path if want to go through with inference
                     os.makedirs(img_dest_dir, exist_ok=True)
                     shutil.copy(src_path, img_dest_dir)
                     copied += 1
-                # else:
-                #     print(file_id)
+             
                     
     print(f"Copied {copied} images")
 

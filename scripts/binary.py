@@ -51,8 +51,8 @@ def main():
     val_anns_pth = cfg["global_paths"]["val_anns_pth"]
     test_anns_pth = cfg["global_paths"]["test_anns_pth"]
 
-    binary_anns_csv = "/localhome/mga113/Documents/Mrinal_2024/BIOSCAN_imgfilter/dataset/metadata/failed_crop_binary_anns.csv"
-    failed_crop_imgs_json_pth = "/localhome/mga113/Documents/Mrinal_2024/BIOSCAN_imgfilter/dataset/metadata/failed_crop_verifications.json"
+    binary_anns_csv = ["failed_crop_subset"]["failed_crop_binary_anns"]
+    failed_crop_imgs_json_pth = ["failed_crop_subset"]["failed_crop_json"]
 
     # Remove existing training results file if it exists
     if os.path.exists(training_results):

@@ -164,17 +164,17 @@ if __name__ == "__main__":
     bioscan_5m_imgs = cfg["global_paths"]["bioscan_5m_imgs"]
     verified_imgs_json_path = cfg["verified_imgs"]["json_path"]
 
-    failed_crop_imgs_json_pth = "/localhome/mga113/Documents/Mrinal_2024/BIOSCAN_imgfilter/dataset/metadata/failed_crop_verifications.json"
-    failed_crop_anns = "/localhome/mga113/Documents/Mrinal_2024/BIOSCAN_imgfilter/dataset/metadata/failed_crop_multiclass_anns.csv"
+    failed_crop_imgs_json_pth = cfg["failed_crop_subset"]["failed_crop_json"]
+    failed_crop_multiclass_anns = cfg["failed_crop_subset"]["failed_crop_multiclass_anns"]
 
-    id_to_class_map = model_id_to_class_map(failed_crop_imgs_json_pth, multilabel_mode =  False)
+    id_to_class_map = model_id_to_class_map(verified_imgs_json_path, multilabel_mode =  True)
 
     annotations = annotate_verified_imgs(
         bioscan_5m_imgs,
         classes,
         class_label_map,
         id_to_class_map,
-        multilabel_mode =  False
+        multilabel_mode =  True
     )
-    write_multiclass_binary_anns_csv(annotations, failed_crop_anns)
-    # write_multilabel_anns_to_csv(classes, annotations, failed_crop_anns)
+    # write_multiclass_binary_anns_csv(annotations, failed_crop_anns)
+    write_multilabel_anns_to_csv(classes, annotations, test_anns)
