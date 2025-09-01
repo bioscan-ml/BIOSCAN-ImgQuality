@@ -5,37 +5,38 @@ import shutil
 from torchvision import transforms
 from PIL import Image
 import random
+import matplotlib.pyplot as plt
+import pandas as pd
+import csv
+from collections import defaultdict
 
+from bioscan_imgfilter.models.train_helper_functions import open_config
+import os, json
 
-# Get annotatiosn from a specific directory
-def get_directory_specific_annotations(coco_annotation_dict, destination_directory):
+# def get_imgs_as_json(train_dirs_pth, classes):
+#     data = []
+#     training_imgs_json_pth = os.path.join(train_dirs_pth, "failed_crop_imgs.json")
 
-    # Get a list of image files in the destination directory
-    image_files_in_dir = os.listdir(destination_directory)
+#     # Walk through all class subfolders
+#     for dirpath, _, filenames in os.walk(train_dirs_pth):
+#         rename_files(dirpath)
+#         type_name = os.path.basename(dirpath)  # e.g. "blurry", "empty", "frag"
 
-    # Filter images in the COCO annotations that match the files in the directory
-    filtered_images = []
-    image_ids_in_dir = []
+#         if type_name in classes:  # only include known classes
+#             for filename in filenames:
+#                 model_id = (os.path.splitext(filename)[0]).split(".")[0] # strip extension
+#                 data.append({
+#                     "model_id": model_id,
+#                     "type": [type_name]
+#                 })
 
-    for image in coco_annotation_dict["images"]:
-        if image["file_name"] in image_files_in_dir:
-            filtered_images.append(image)
-            image_ids_in_dir.append(image["id"])
+#     # Save JSON once after collecting all data
+#     with open(training_imgs_json_pth, "w") as f:
+#         json.dump(data, f, indent=4)
 
-    # Filter annotations that match the image IDs of the filtered images
-    filtered_annotations = []
-    for annotation in coco_annotation_dict["annotations"]:
-        if annotation["image_id"] in image_ids_in_dir:
-            filtered_annotations.append(annotation)
+#     print(f"Saved {len(data)} training annotations → {training_imgs_json_pth}")
+#     return training_imgs_json_pth
 
-    # Create a new dictionary with the filtered images, annotations, and categories
-    filtered_coco_annotations = {
-        "images": filtered_images,
-        "annotations": filtered_annotations,
-        "categories": coco_annotation_dict["categories"],  # Keep categories unchanged
-    }
-
-    return filtered_coco_annotations
 
 
 # Load image annotations
@@ -117,7 +118,7 @@ def randomly_select_copy_images(
             shutil.copy2(source_path, destination_path)
 
 
-# AUgment and store the image
+# Augment and store the image
 def augment_image(image_path, output_dir, num_augmentations=2):
     """Apply a specified number of augmentations to an image and save the augmented images."""
     # Load the image
@@ -173,21 +174,33 @@ def remove_duplicate_files_in_dirs(input_dir, output_dir):
     print("filtered input dir length: ", len(os.listdir(input_dir)))
 
 
-# rename files in a directory
-def rename_dir_files(input_dir, prefix):
+def rename_files(input_dir):
     # Iterate over all files in the input directory
-    for img in os.listdir(input_dir):
-        # Create the full path of the original file
-        original_file = os.path.join(input_dir, img)
+    for img_file in os.listdir(input_dir):
+        img_path = os.path.join(input_dir, img_file)
 
-        # Check if it's a file (not a directory)
-        if os.path.isfile(original_file):
-            # Create the new filename
-            new_file_name = f"{prefix}_{img}"
-            new_file_path = os.path.join(input_dir, new_file_name)
+        needs_renaming = False
+
+        # Skip if it's not a file
+        if not os.path.isfile(img_path):
+            continue
+
+        # If filename starts with "valid", strip out the "valid__valid__" prefix
+        if img_file.startswith("aug_aug_"):
+            new_filename = img_file.replace("aug_", "", 1)
+            new_filepath = os.path.join(input_dir, new_filename)
+            needs_renaming = True
+
+        if img_file.startswith("valid__valid__"):
+            new_filename = img_file.replace("valid__valid__", "", 1)
+            new_filepath = os.path.join(input_dir, new_filename)
+            needs_renaming = True
+
+        if needs_renaming:
 
             # Rename the file
-            os.rename(original_file, new_file_path)
+            os.rename(img_path, new_filepath)
+            print(f"Renamed {img_file} > {new_filename}")
 
 
 def find_and_display_image(image_name, root_dir):
@@ -204,6 +217,8 @@ def find_and_display_image(image_name, root_dir):
                 plt.imshow(img)
                 plt.axis("off")
                 plt.title(image_name)
+                print(image_path)
+
                 plt.show()
 
                 found = True
@@ -211,14 +226,29 @@ def find_and_display_image(image_name, root_dir):
 
     if not found:
         print(f"{image_name} not found in {root_dir}")
-        
+    
+
 
 def main():
-    input_dir = "dataset/filtered_imgs/invalid_imgs/fragmented_imgs"
-    output_dir = "dataset/filtered_imgs/valid_imgs"
-    directory_path = "dataset/test_imgs/cropped_zero_px"
+
+    config_path = "config.yaml"
+    cfg = open_config(config_path)
+
+    directory_path = "dataset/test_imgs/cropped"
     # remove_duplicate_files_in_dirs(input_dir, output_dir)
     print(count_dir_imgs(directory_path))
+
+    bioscan_5m_imgs = cfg["global_paths"]["bioscan_5m_imgs"]
+    bioscan_5m_metadata = cfg["global_paths"]["bioscan_5m_metadata"]
+    classes = cfg["global_classes"]["classes"]
+
+
+    train_dirs = "dataset/training"
+
+    # get_imgs_as_json(train_dirs, classes)
+
+    # img_name = ".jpg"
+    # find_and_display_image(img_name, bioscan_5m_imgs)
 
 
 if __name__ == "__main__":

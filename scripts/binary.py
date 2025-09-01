@@ -1,6 +1,6 @@
 import os
 import argparse
-from bioscan_imgfilter.data_processing.annotate_data import binary_annotate_data
+from bioscan_imgfilter.data_processing.one_hot_encode_annotations import binary_annotate_data, write_multiclass_binary_anns_csv, model_id_to_class_map
 from bioscan_imgfilter.data_processing.data_splits import (
     get_global_split,
     split_to_csv,
@@ -32,7 +32,7 @@ def main():
     cfg = open_config(config_path)
 
     # Define the directories containing the data
-    input_dir = cfg["global_paths"]["src_dir"]
+    input_dir = cfg["global_paths"]["bioscan_5m_imgs"]
     output_dir = cfg["global_paths"]["dst_dir"]
 
     # Define training results storage and finetuning details
@@ -51,14 +51,21 @@ def main():
     val_anns_pth = cfg["global_paths"]["val_anns_pth"]
     test_anns_pth = cfg["global_paths"]["test_anns_pth"]
 
+    binary_anns_csv = "/localhome/mga113/Documents/Mrinal_2024/BIOSCAN_imgfilter/dataset/metadata/failed_crop_binary_anns.csv"
+    failed_crop_imgs_json_pth = "/localhome/mga113/Documents/Mrinal_2024/BIOSCAN_imgfilter/dataset/metadata/failed_crop_verifications.json"
+
     # Remove existing training results file if it exists
     if os.path.exists(training_results):
         os.remove(training_results)
 
     for target_cls in classes:
 
+        id_to_class_map = model_id_to_class_map(failed_crop_imgs_json_pth, multilabel_mode =  False)
+
         # Get data annotations
-        binary_annotate_data(input_dir, img_anns, classes, target_cls)
+        annotations = binary_annotate_data(input_dir, classes, id_to_class_map, target_cls)
+
+        write_multiclass_binary_anns_csv(annotations, binary_anns_csv)
 
         # Split data
         train_df, val_df, test_df = get_global_split(
@@ -67,6 +74,7 @@ def main():
         train_df, val_df, test_df = split_to_csv(
             train_df, val_df, test_df, train_anns_pth, val_anns_pth, test_anns_pth
         )
+
 
         # Get the datasets
         train_data, val_data = get_single_label_datasets(

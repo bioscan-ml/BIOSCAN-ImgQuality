@@ -3,8 +3,9 @@ import argparse
 
 import pandas as pd
 from sklearn.metrics import confusion_matrix
+from bioscan_imgfilter.data_processing.one_hot_encode_annotations import binary_annotate_data, write_multiclass_binary_anns_csv, model_id_to_class_map
+
 from bioscan_imgfilter.data_processing.annotate_data import (
-    binary_annotate_data,
     update_annotation_labels_and_filter_val,
 )
 from bioscan_imgfilter.data_processing.data_splits import (
@@ -39,7 +40,7 @@ def main():
     cfg = open_config(config_path)
 
     # Define image directories
-    input_dir = cfg["global_paths"]["src_dir"]
+    input_dir = cfg["global_paths"]["bioscan_5m_imgs"]
     output_dir = cfg["global_paths"]["dst_dir"]
     training_results = cfg["global_paths"]["training_results"]
 
@@ -61,6 +62,10 @@ def main():
     test_anns_pth = cfg["global_paths"]["test_anns_pth"]
     cls_label_map = cfg["global_classes"]["class_label_map"]
 
+    binary_anns_csv = "/localhome/mga113/Documents/Mrinal_2024/BIOSCAN_imgfilter/dataset/metadata/failed_crop_binary_anns.csv"
+    failed_crop_imgs_json_pth = "/localhome/mga113/Documents/Mrinal_2024/BIOSCAN_imgfilter/dataset/metadata/failed_crop_verifications.json"
+
+
     # Remove existing training results file if it exists
     if os.path.exists(training_results):
         os.remove(training_results)
@@ -69,12 +74,20 @@ def main():
     classified = []
     true_labels = []
     pred_labels = []
-    checker = 0
 
     ann_splits = [train_anns_pth, val_anns_pth, test_anns_pth]
 
     # Split data
-    binary_annotate_data(input_dir, img_anns, classes, classes[0])
+    # binary_annotate_data(input_dir, img_anns, classes, classes[0])
+
+    id_to_class_map = model_id_to_class_map(failed_crop_imgs_json_pth, multilabel_mode =  False)
+
+    # Get data annotations
+    annotations = binary_annotate_data(input_dir, classes, id_to_class_map, classes[0])
+
+    write_multiclass_binary_anns_csv(annotations, binary_anns_csv)
+
+
 
     train_df, val_df, test_df = get_global_split(
         train_ratio, val_ratio, img_anns, output_dir, seed=42
@@ -83,11 +96,14 @@ def main():
         train_df, val_df, test_df, train_anns_pth, val_anns_pth, test_anns_pth
     )
 
-    for i in range(len(classes) - 1):
+    id_to_class_map = model_id_to_class_map(failed_crop_imgs_json_pth, multilabel_mode =  False)
+
+    for i in range(1, len(classes)):
 
         if count > 0:
+            # Change annotations to remove previously classified images and binary annotate the next class 
             update_annotation_labels_and_filter_val(
-                ann_splits, val_anns_pth, classified, classes[i]
+                ann_splits, id_to_class_map, val_anns_pth, classified, classes[i]
             )
 
         # Get the datasets
@@ -130,8 +146,9 @@ def main():
         unclassified_pth_pred_true, count, true_labels, pred_labels, cls_label_map
     )
 
-    # for empty, blurry, fragmented, valid
-    cm = confusion_matrix(true_labels, pred_labels, labels=[0, 1, 2, 3])
+    unique_labels = sorted(set(true_labels) | set(pred_labels))
+    print("unique labels: ", unique_labels)
+    cm = confusion_matrix(true_labels, pred_labels, labels=unique_labels)
     val_conf_matrix, val_class_report = compute_metrics(
         true_labels, pred_labels, inclusive_cls=False
     )
@@ -144,7 +161,6 @@ def main():
         )
 
     print(cm)
-    print("CLASSIFIED:", checker)
 
     delete_directory(output_dir)
     os.remove(img_anns)

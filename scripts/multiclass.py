@@ -32,7 +32,7 @@ def main():
     cfg = open_config(config_path)
 
     # define image directories
-    input_dir = cfg["global_paths"]["src_dir"]
+    input_dir = cfg["global_paths"]["bioscan_5m_imgs"]
     output_dir = cfg["global_paths"]["dst_dir"]
 
     training_results = cfg["global_paths"]["training_results"]
@@ -50,7 +50,7 @@ def main():
     train_anns_pth = cfg["global_paths"]["train_anns_pth"]
     val_anns_pth = cfg["global_paths"]["val_anns_pth"]
     test_anns_pth = cfg["global_paths"]["test_anns_pth"]
-    img_anns = cfg["multiclass"]["img_anns"]
+    img_anns = cfg["failed_crop_subset"]["failed_crop_multiclass_anns"]
 
     # Remove existing training results file if it exists
     if os.path.exists(training_results):

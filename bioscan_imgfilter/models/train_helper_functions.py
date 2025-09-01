@@ -46,9 +46,6 @@ def assign_labels(
     img_pth_pred_true, pred_label, true_labels, pred_labels, cls_label_map
 ):
     for r in img_pth_pred_true:
-        class_name = r["path"].split("/")[0]
-        r["true"] = cls_label_map.get(class_name, -1)  # Default to -1 if unknown
-        r["pred"] = pred_label
         true_labels.append(r["true"])
         pred_labels.append(r["pred"])
     return true_labels, pred_labels

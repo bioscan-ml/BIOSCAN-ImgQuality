@@ -1,5 +1,4 @@
 global_paths:
-  src_dir: "dataset/training_imgs"
   dst_dir: "dataset/data_splits/"
 
   train_dir: "dataset/data_splits/train"
@@ -19,25 +18,29 @@ global_paths:
   cropped_bioscan_5m_imgs: "dataset/BIOSCAN_5M_cropped_256"
 
 test_classes:
-  uncropped: "dataset/test_imgs/uncropped_zero_px"
-  cropped: "dataset/test_imgs/cropped_zero_px"
-  verified_test_anns: "dataset/metadata/verified_imgs_filtered.csv"
+  test_data: "dataset/test_imgs/"
+  uncropped: "dataset/test_imgs/uncropped"
+  cropped: "dataset/test_imgs/cropped"
+  random_sample_25k_file: "random_sample_25k.csv"
+  zero_px_imgs_file: "zero_px_imgs.csv"
+  test_anns: "dataset/metadata/test_anns.csv"
+  test_imgs_json_pth: "dataset/metadata/test_imgs.json"
 
+verified_imgs:
+  json_path: "dataset/metadata/verifications.json"
 
+failed_crop_subset:
+  failed_crop_anns: "dataset/metadata/failed_crop_anns.csv"
+  failed_crop_multiclass_anns: "dataset/metadata/failed_crop_multiclass_anns.csv"
+  
 global_classes:
-  classes: ["empty", "blurry", "fragmented", "valid"]
-  class_label_map:
-    {
-      "empty": 0,
-      "blurry": 1,
-      "fragmented": 2,
-      "valid": 3
-    }
-  n_classes: 4
+  classes: ["empty", "blurry", "frag", "valid","larvae","overexposed", "multi_insect","bad_colour_balance"]
+  class_label_map: {"empty":0, "blurry":1, "frag":2, "valid":3,"larvae":4,"overexposed":5, "multi_insect":6,"bad_colour_balance":7}
+  n_classes: 8
 
 global_finetuning_settings:
   batch_size: 64
-  n_epochs: 15
+  n_epochs: 2
   train_ratio: 0.50
   val_ratio: 0.35
 
@@ -49,7 +52,7 @@ pipelined:
   lr_decay: 0.1
 
 binary:
-  img_anns: "dataset/metadata/binary_anns"
+  img_anns: "dataset/metadata/failed_crop_binary_anns.csv"
   ckpt_path: "checkpoints/best_binary_checkpoint.pth"
   learning_rate: 0.01
   dropout: 0

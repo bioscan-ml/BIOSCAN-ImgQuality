@@ -34,13 +34,13 @@ def main():
     cfg = open_config(config_path)
 
     # Define image directories
-    input_dir = cfg["global_paths"]["src_dir"]
+    input_dir = cfg["global_paths"]["bioscan_5m_imgs"]
     output_dir = cfg["global_paths"]["dst_dir"]
 
     training_results = cfg["global_paths"]["training_results"]
 
     # Define annotation directories
-    img_anns = cfg["multilabel"]["img_anns"]
+    img_anns = cfg["failed_crop_subset"]["failed_crop_anns"]
     train_anns_pth = cfg["global_paths"]["train_anns_pth"]
     val_anns_pth = cfg["global_paths"]["val_anns_pth"]
     test_anns_pth = cfg["global_paths"]["test_anns_pth"]

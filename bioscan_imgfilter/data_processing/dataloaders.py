@@ -15,7 +15,6 @@ class MultiLabelDataset(Dataset):
     def __init__(self, csv_file, root_dir, transform=None):
         self.dataframe = pd.read_csv(csv_file)
         self.label_columns = self.dataframe.columns[1:]
-        self.root_dir = root_dir
         self.transform = transform
 
     def __len__(self):
@@ -23,7 +22,7 @@ class MultiLabelDataset(Dataset):
 
     def __getitem__(self, idx):
         row = self.dataframe.iloc[idx]
-        img_path = os.path.join(self.root_dir, row["filename"])
+        img_path = row["filename"]
 
         # Load and transform image
         image = Image.open(img_path).convert("RGB")
@@ -38,18 +37,17 @@ class MultiLabelDataset(Dataset):
 
 class SingleLabelDataset(Dataset):
     def __init__(self, csv_file, root_dir, transform=None):
-        self.df = pd.read_csv(csv_file)
-        self.root_dir = root_dir
+        self.dataframe = pd.read_csv(csv_file)
         self.transform = transform
-        self.class_to_idx = cfg["global_classes"]["class_label_map"]
+        self.class_to_idx = None
 
     def __len__(self):
-        return len(self.df)
+        return len(self.dataframe)
 
     def __getitem__(self, idx):
-        row = self.df.iloc[idx]
-        img_path = os.path.join(self.root_dir, row["filename"])
-        label = self.class_to_idx[row["label"]]
+        row = self.dataframe.iloc[idx]
+        img_path = row["filename"]
+        label = int(row["label"])
 
         image = Image.open(img_path).convert("RGB")
         if self.transform:
@@ -94,7 +92,7 @@ def get_single_label_datasets(train_anns_csv, val_anns_csv, filtered_dir):
     return train_data, val_data
 
 
-# Forthe multilabel model which has mutually inclusive classes
+# For the multilabel model which has mutually inclusive classes
 def get_multilabel_datasets(train_anns_csv, val_anns_csv, filtered_dir):
 
     train_transforms, val_transforms = get_transforms()

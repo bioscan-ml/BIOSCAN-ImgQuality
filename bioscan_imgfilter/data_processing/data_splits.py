@@ -53,19 +53,3 @@ def split_to_csv(
     return train_df, val_df, test_df
 
 
-def count_classes_in_csv_by_folder(train_csv, val_csv, test_csv):
-    def extract_class_counts(csv_path):
-        df = pd.read_csv(csv_path)
-        class_counts = defaultdict(int)
-        for filepath in df["filename"]:
-            class_name = filepath.split("/")[0]
-            class_counts[class_name] += 1
-        return class_counts
-
-    for split_name, csv_path in zip(
-        ["Train", "Val", "Test"], [train_csv, val_csv, test_csv]
-    ):
-        print(f"\n{split_name} Set Class Counts:")
-        class_counts = extract_class_counts(csv_path)
-        for cls_name, count in class_counts.items():
-            print(f"  {cls_name}: {count}")

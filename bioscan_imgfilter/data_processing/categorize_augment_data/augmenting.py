@@ -100,20 +100,3 @@ def augment_to_blurry(source_directory, destination_directory, num_images_to_sel
         # Blur the entire image
         blur_image(image_path, output_path)
 
-
-def rename_files(input_dir):
-    # Iterate over all files in the input directory
-    for img_file in os.listdir(input_dir):
-        img_path = os.path.join(input_dir, img_file)
-
-        # Skip if it's not a file
-        if not os.path.isfile(img_path):
-            continue
-
-        # Add "aug_" at the start of the file name
-        new_filename = f"aug_{img_file}"
-        new_filepath = os.path.join(input_dir, new_filename)
-
-        # Rename the file
-        os.rename(img_path, new_filepath)
-        print(f"Renamed {img_file} to {new_filename}")
