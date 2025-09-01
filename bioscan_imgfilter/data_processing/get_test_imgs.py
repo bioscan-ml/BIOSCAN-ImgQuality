@@ -157,7 +157,7 @@ def main():
         process_ids, training_annotations, existing_test_imgs_json_pth
     )
 
-    # failed_crop_pth = "/localhome/mga113/Documents/Mrinal_2024/BIOSCAN_imgfilter/dataset/metadata/failed_crop_imgs.json"
+    # failed_crop_pth =  cfg["failed_crop_subset"]["failed_crop_json"]
     # failed_crop_file_name = "failed_crop_imgs.csv"
 
     # process_ids = img_ids_to_set(failed_crop_pth)
