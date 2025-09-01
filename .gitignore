@@ -15,6 +15,6 @@ bioscan_imgfilter/models/__init__.py
 bioscan_imgfilter/models/__pycache__/
 bioscan_imgfilter/data_processing/__init__.py
 bioscan_imgfilter/data_processing/__pycache__
-bioscan_imgfilter/data_processing/categorize_augment_data
+bioscan_imgfilter/data_processing/categorize_augment_data/
 scripts/pipelined.py
 bioscan_imgfilter/data_processing/annotate_data.py

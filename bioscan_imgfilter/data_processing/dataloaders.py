@@ -1,8 +1,7 @@
 import torch
-from torchvision import datasets, transforms
+from torchvision import transforms
 from torch.utils.data import Dataset
 from PIL import Image
-import os
 import pandas as pd
 
 from bioscan_imgfilter.models.train_helper_functions import open_config

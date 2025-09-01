@@ -99,4 +99,3 @@ def augment_to_blurry(source_directory, destination_directory, num_images_to_sel
 
         # Blur the entire image
         blur_image(image_path, output_path)
-

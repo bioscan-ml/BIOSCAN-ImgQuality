@@ -1,6 +1,11 @@
 import os
 import argparse
-from bioscan_imgfilter.data_processing.one_hot_encode_annotations import binary_annotate_data, write_multiclass_binary_anns_csv, model_id_to_class_map
+import shutil
+from bioscan_imgfilter.data_processing.one_hot_encode_annotations import (
+    binary_annotate_data,
+    write_multiclass_binary_anns_csv,
+    model_id_to_class_map,
+)
 from bioscan_imgfilter.data_processing.data_splits import (
     get_global_split,
     split_to_csv,
@@ -10,7 +15,6 @@ from bioscan_imgfilter.models.train_helper_functions import (
     open_config,
     write_training_results,
 )
-from bioscan_imgfilter.utils.helper_functions import delete_directory
 from bioscan_imgfilter.data_processing.dataloaders import (
     get_data_loaders,
     get_single_label_datasets,
@@ -60,10 +64,14 @@ def main():
 
     for target_cls in classes:
 
-        id_to_class_map = model_id_to_class_map(failed_crop_imgs_json_pth, multilabel_mode =  False)
+        id_to_class_map = model_id_to_class_map(
+            failed_crop_imgs_json_pth, multilabel_mode=False
+        )
 
         # Get data annotations
-        annotations = binary_annotate_data(input_dir, classes, id_to_class_map, target_cls)
+        annotations = binary_annotate_data(
+            input_dir, classes, id_to_class_map, target_cls
+        )
 
         write_multiclass_binary_anns_csv(annotations, binary_anns_csv)
 
@@ -74,7 +82,6 @@ def main():
         train_df, val_df, test_df = split_to_csv(
             train_df, val_df, test_df, train_anns_pth, val_anns_pth, test_anns_pth
         )
-
 
         # Get the datasets
         train_data, val_data = get_single_label_datasets(
@@ -97,7 +104,7 @@ def main():
         write_training_results(training_results, results)
 
         # Delete the datasplit
-        delete_directory(output_dir)
+        shutil.rmtree(output_dir)
 
     # Delete the target class vs others annotations
     os.remove(img_anns)

@@ -1,5 +1,6 @@
 import argparse
 import os
+import shutil
 from bioscan_imgfilter.models.multiclass_main_train_eval import main_train_eval
 from bioscan_imgfilter.data_processing.dataloaders import (
     get_data_loaders,
@@ -13,7 +14,6 @@ from bioscan_imgfilter.models.train_helper_functions import (
     open_config,
     write_training_results,
 )
-from bioscan_imgfilter.utils.helper_functions import delete_directory
 
 
 def main():
@@ -44,7 +44,6 @@ def main():
     # Define finetuning and class settings
     batch_size = cfg["global_finetuning_settings"]["batch_size"]
     n_epochs = cfg["global_finetuning_settings"]["n_epochs"]
-    n_classes = cfg["global_classes"]["n_classes"]
 
     # Define annotation paths
     train_anns_pth = cfg["global_paths"]["train_anns_pth"]
@@ -81,7 +80,7 @@ def main():
 
     write_training_results(training_results, results)
 
-    delete_directory(output_dir)
+    shutil.rmtree(output_dir)
 
 
 if __name__ == "__main__":

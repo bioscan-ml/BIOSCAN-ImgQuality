@@ -1,8 +1,6 @@
-from collections import defaultdict
 import os
 import random
 import pandas as pd
-from collections import defaultdict
 
 
 def get_global_split(train_ratio, val_ratio, img_anns, output_dir, seed=42):
@@ -51,5 +49,3 @@ def split_to_csv(
     test_df.to_csv(test_anns_pth, index=False)
 
     return train_df, val_df, test_df
-
-

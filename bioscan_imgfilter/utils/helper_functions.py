@@ -1,42 +1,11 @@
 import os
 import json
-import random
 import shutil
 from torchvision import transforms
 from PIL import Image
 import random
 import matplotlib.pyplot as plt
-import pandas as pd
-import csv
-from collections import defaultdict
-
 from bioscan_imgfilter.models.train_helper_functions import open_config
-import os, json
-
-# def get_imgs_as_json(train_dirs_pth, classes):
-#     data = []
-#     training_imgs_json_pth = os.path.join(train_dirs_pth, "failed_crop_imgs.json")
-
-#     # Walk through all class subfolders
-#     for dirpath, _, filenames in os.walk(train_dirs_pth):
-#         rename_files(dirpath)
-#         type_name = os.path.basename(dirpath)  # e.g. "blurry", "empty", "frag"
-
-#         if type_name in classes:  # only include known classes
-#             for filename in filenames:
-#                 model_id = (os.path.splitext(filename)[0]).split(".")[0] # strip extension
-#                 data.append({
-#                     "model_id": model_id,
-#                     "type": [type_name]
-#                 })
-
-#     # Save JSON once after collecting all data
-#     with open(training_imgs_json_pth, "w") as f:
-#         json.dump(data, f, indent=4)
-
-#     print(f"Saved {len(data)} training annotations → {training_imgs_json_pth}")
-#     return training_imgs_json_pth
-
 
 
 # Load image annotations
@@ -45,39 +14,9 @@ def load_annotations(input_dir, file_name):
         return json.load(f)
 
 
-# Save updated annotations back to JSON file.
-def save_annotations(annotations, output_dir, file_name):
-    with open(os.path.join(output_dir, file_name), "w") as f:
-        json.dump(annotations, f, indent=4)
-
-
-# deletes a directory
-def delete_directory(path):
-    shutil.rmtree(path)
-
-
 def move_directory(source, dest):
     if not os.path.exists(dest):
         shutil.move(source, dest)
-
-
-# Creates directories for storing image classes
-def create_output_directories(output_dir, directories):
-
-    updated_arr = []
-
-    for dir_name in directories:
-        # Construct the full path
-        full_path = os.path.join(output_dir, dir_name)
-
-        # Create the directory
-        os.makedirs(full_path, exist_ok=True)
-
-        # Assign the created directory path to the variable
-        updated_arr.append(full_path)
-
-    # return all directory paths
-    return updated_arr
 
 
 # Count the number of images in the directory
@@ -155,25 +94,6 @@ def augment_image(image_path, output_dir, num_augmentations=2):
         augmented_image.save(augmented_image_path)
 
 
-# Remove duplicate images within a directory
-def remove_duplicate_files_in_dirs(input_dir, output_dir):
-    print("original dir length: ", len(os.listdir(output_dir)))
-    for img in os.listdir(input_dir):
-        img_path = os.path.join(input_dir, img)
-        filename = os.path.basename(img_path)
-
-        # Check if the file exists in the output  directory
-        if filename in os.listdir(output_dir):
-            output_img_path = os.path.join(output_dir, filename)
-
-            # Delete the matching file from the output directory
-            if os.path.isfile(output_img_path):
-                os.remove(output_img_path)
-
-    print("filtered output dir length: ", len(os.listdir(output_dir)))
-    print("filtered input dir length: ", len(os.listdir(input_dir)))
-
-
 def rename_files(input_dir):
     # Iterate over all files in the input directory
     for img_file in os.listdir(input_dir):
@@ -226,7 +146,6 @@ def find_and_display_image(image_name, root_dir):
 
     if not found:
         print(f"{image_name} not found in {root_dir}")
-    
 
 
 def main():
@@ -241,7 +160,6 @@ def main():
     bioscan_5m_imgs = cfg["global_paths"]["bioscan_5m_imgs"]
     bioscan_5m_metadata = cfg["global_paths"]["bioscan_5m_metadata"]
     classes = cfg["global_classes"]["classes"]
-
 
     train_dirs = "dataset/training"
 
