@@ -4,7 +4,7 @@ from torch.utils.data import Dataset
 from PIL import Image
 import pandas as pd
 
-from bioscan_imgfilter.models.train_helper_functions import open_config
+from bioscan_imgquality.models.train_helper_functions import open_config
 
 config_path = "config.yaml"
 cfg = open_config(config_path)

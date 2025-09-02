@@ -2,8 +2,8 @@ import torch
 import os
 import wandb
 from torch.optim.lr_scheduler import ReduceLROnPlateau
-from bioscan_imgfilter.models.train_eval import evaluation, training
-from bioscan_imgfilter.models.train_helper_functions import (
+from bioscan_imgquality.models.train_eval import evaluation, training
+from bioscan_imgquality.models.train_helper_functions import (
     compute_metrics,
     get_multiclass_loss_fn,
     initialize_multi_class_label_model,

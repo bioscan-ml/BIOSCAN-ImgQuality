@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bioscan_imgquality"
+version = "0.1.0"
+description = "Image quality classification for BIOSCAN"
+authors = [
+    { name="Mrinal", email="your@email.com" }
+]
+dependencies = [
+    "pyyaml",
+    "torch",
+    "torchvision",
+    "numpy",
+    "pandas",
+    "Pillow",
+    "tqdm",
+    "matplotlib",
+    "scikit-learn"
+]
+requires-python = ">=3.7"
+
+[tool.setuptools]
+packages = ["scripts"]

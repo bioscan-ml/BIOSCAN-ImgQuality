@@ -3,7 +3,7 @@ import csv
 import json
 import os
 import pandas as pd
-from bioscan_imgfilter.models.train_helper_functions import open_config
+from bioscan_imgquality.models.train_helper_functions import open_config
 
 """
 This script generates image annotations and converts them into one-hot encoded class labels.  

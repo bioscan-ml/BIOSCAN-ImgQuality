@@ -5,7 +5,7 @@ from torchvision import transforms
 from PIL import Image
 import random
 import matplotlib.pyplot as plt
-from bioscan_imgfilter.models.train_helper_functions import open_config
+from bioscan_imgquality.models.train_helper_functions import open_config
 
 
 # Load image annotations

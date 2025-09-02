@@ -3,7 +3,7 @@ import csv
 import shutil
 import json
 import pandas as pd
-from bioscan_imgfilter.models.train_helper_functions import open_config
+from bioscan_imgquality.models.train_helper_functions import open_config
 
 """
 This script extracts test images from BIOSCAN-5M based on user-defined criteria.  

@@ -2,8 +2,8 @@ import os
 import csv
 import torch
 from PIL import Image
-from bioscan_imgfilter.data_processing.dataloaders import get_transforms
-from bioscan_imgfilter.models.train_helper_functions import (
+from bioscan_imgquality.data_processing.dataloaders import get_transforms
+from bioscan_imgquality.models.train_helper_functions import (
     compute_metrics,
     initialize_multi_class_label_model,
     open_config,

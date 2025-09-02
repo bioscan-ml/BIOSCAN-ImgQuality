@@ -1,16 +1,16 @@
 import argparse
 import os
 import shutil
-from bioscan_imgfilter.models.multilabel_main_train_eval import main_train_eval
-from bioscan_imgfilter.data_processing.dataloaders import (
+from bioscan_imgquality.models.multilabel_main_train_eval import main_train_eval
+from bioscan_imgquality.data_processing.dataloaders import (
     get_data_loaders,
     get_multilabel_datasets,
 )
-from bioscan_imgfilter.data_processing.data_splits import (
+from bioscan_imgquality.data_processing.data_splits import (
     get_global_split,
     split_to_csv,
 )
-from bioscan_imgfilter.models.train_helper_functions import (
+from bioscan_imgquality.models.train_helper_functions import (
     open_config,
     write_training_results,
 )
