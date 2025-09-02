@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bioscan_imgquality"
-version = "0.1.0"
+version = "0.2.0"
 description = "Image quality classification for BIOSCAN"
 authors = [
-    { name="Mrinal", email="your@email.com" }
+    { name="Mrinal"}
 ]
 dependencies = [
     "pyyaml",
@@ -17,7 +17,6 @@ dependencies = [
     "pandas",
     "Pillow",
     "tqdm",
-    "matplotlib",
     "scikit-learn"
 ]
 requires-python = ">=3.7"
