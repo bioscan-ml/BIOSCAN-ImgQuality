@@ -38,7 +38,6 @@ failed_crop_subset:
 global_classes:
   classes: ["empty", "blurry", "frag", "valid","larvae","overexposed", "multi_insect","bad_colour_balance"]
   class_label_map: {"empty":0, "blurry":1, "frag":2, "valid":3,"larvae":4,"overexposed":5, "multi_insect":6,"bad_colour_balance":7}
-  n_classes: 8
 
 global_finetuning_settings:
   batch_size: 64

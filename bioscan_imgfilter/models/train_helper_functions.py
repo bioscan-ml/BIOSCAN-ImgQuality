@@ -51,13 +51,21 @@ def assign_labels(
     return true_labels, pred_labels
 
 
-def compute_metrics(all_val_targets, all_val_predictions, inclusive_cls=True):
+def compute_metrics(all_val_targets, all_val_predictions, classes, target_cls = None, mode="multilabel"):
 
-    if inclusive_cls:
+    labels = list(range(len(classes)))
+
+    if mode == "multilabel":
         conf_matrix = multilabel_confusion_matrix(all_val_targets, all_val_predictions)
-    else:
+        class_report = classification_report(all_val_targets, all_val_predictions, target_names=classes)
+
+    elif mode == "multiclass":
+        conf_matrix = confusion_matrix(all_val_targets, all_val_predictions, labels = labels)
+        class_report = classification_report(all_val_targets, all_val_predictions, labels=labels, target_names=classes)
+    
+    elif mode == "binary":
         conf_matrix = confusion_matrix(all_val_targets, all_val_predictions)
-    class_report = classification_report(all_val_targets, all_val_predictions)
+        class_report = classification_report(all_val_targets, all_val_predictions, labels = labels, target_names=["other",target_cls])
 
     return conf_matrix, class_report
 

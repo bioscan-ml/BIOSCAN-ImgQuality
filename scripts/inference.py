@@ -71,14 +71,14 @@ if __name__ == "__main__":
 
     csv_file = cfg["test_classes"]["test_anns"]
     dropout = cfg["multiclass"]["dropout"]
-    n_classes = cfg["global_classes"]["n_classes"]
+    classes = cfg["global_classes"]["classes"]
     classes = cfg["global_classes"]["classes"]
     categories = cfg["global_classes"]["classes"]
     lr = cfg["multiclass"]["learning_rate"]
     weight_decay = cfg["multiclass"]["weight_decay"]
 
     # Setup model
-    model, device = initialize_multi_class_label_model(dropout, n_classes)
+    model, device = initialize_multi_class_label_model(dropout, len(classes))
     checkpoint = torch.load(cfg["multiclass"]["ckpt_path"], map_location=device)
     model.load_state_dict(checkpoint["model_state_dict"])
     model.eval()

@@ -53,7 +53,7 @@ def evaluation(csv_file, model, ckpt, confidence_threshold=0.0):
             all_predictions.append(predicted_label)
 
     val_conf_matrix, val_class_report = compute_metrics(
-        all_true, all_predictions, inclusive_cls=True
+        all_true, all_predictions, classes, target_cls=None, mode="multilabel"
     )
 
     return val_class_report, val_conf_matrix
@@ -65,7 +65,7 @@ if __name__ == "__main__":
     cfg = open_config(config_path)
 
     dropout = cfg["multilabel"]["dropout"]
-    n_classes = cfg["global_classes"]["n_classes"]
+    classes = cfg["global_classes"]["classes"]
     classes = cfg["global_classes"]["classes"]
     categories = cfg["global_classes"]["classes"]
     lr = cfg["multilabel"]["learning_rate"]
@@ -73,7 +73,7 @@ if __name__ == "__main__":
     verified_test_anns = cfg["test_classes"]["test_anns"]
 
     # Setup model
-    model, device = initialize_multi_class_label_model(dropout, n_classes)
+    model, device = initialize_multi_class_label_model(dropout, len(classes))
     ckpt = torch.load(cfg["multiclass"]["ckpt_path"], map_location=device)
 
     # Run evaluation

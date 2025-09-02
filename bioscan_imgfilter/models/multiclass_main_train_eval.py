@@ -25,12 +25,12 @@ def main_train_eval(train_loader, val_loader, n_epochs, use_wandb=False):
     patience = cfg["multiclass"]["lr_scheduler_patience"]
     factor = cfg["multiclass"]["lr_decay"]
     dropout = cfg["multiclass"]["dropout"]
-    n_classes = cfg["global_classes"]["n_classes"]
+    classes = cfg["global_classes"]["classes"]
     act_fn = torch.argmax
 
     set_seed(seed=42)
     # Initialize the model, loss, optimizer, and training step function
-    model, device = initialize_multi_class_label_model(dropout, n_classes)
+    model, device = initialize_multi_class_label_model(dropout, len(classes))
     loss_fn = get_multiclass_loss_fn()
     optimizer = torch.optim.Adam(model.parameters(), lr=lr, weight_decay=weight_decay)
     scheduler = ReduceLROnPlateau(optimizer, "min", patience=patience, factor=factor)
@@ -59,7 +59,7 @@ def main_train_eval(train_loader, val_loader, n_epochs, use_wandb=False):
             model, val_loader, loss_fn, act_fn, device, mode="multiclass"
         )
         val_conf_matrix, val_class_report = compute_metrics(
-            all_val_targets, all_val_preds, inclusive_cls=False
+            all_val_targets, all_val_preds, classes, target_cls=None, mode="multiclass"
         )
 
         print(

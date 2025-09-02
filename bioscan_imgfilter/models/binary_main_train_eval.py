@@ -16,7 +16,7 @@ ckpt_path = cfg["multilabel"]["ckpt_path"]
 os.makedirs("checkpoints", exist_ok=True)
 
 
-def main_train_eval(train_loader, val_loader, n_epochs, mode="binary", use_wandb=False):
+def main_train_eval(train_loader, val_loader, n_epochs, target_cls, mode="binary", use_wandb=False):
 
     if mode == "binary":
         weight_decay = cfg["binary"]["weight_decay"]
@@ -27,6 +27,7 @@ def main_train_eval(train_loader, val_loader, n_epochs, mode="binary", use_wandb
     patience = cfg["binary"]["lr_scheduler_patience"]
     factor = cfg["binary"]["lr_decay"]
     dropout = cfg["binary"]["dropout"]
+    classes = cfg["global_classes"]["classes"]
 
     set_seed(seed=42)
 
@@ -63,7 +64,7 @@ def main_train_eval(train_loader, val_loader, n_epochs, mode="binary", use_wandb
             evaluation(model, val_loader, loss_fn, act_fn, device, mode="binary")
         )
         val_conf_matrix, val_class_report = compute_metrics(
-            all_val_targets, all_val_preds, inclusive_cls=False
+            all_val_targets, all_val_preds, classes, target_cls=target_cls, mode="binary"
         )
 
         print(f"Epoch: {epoch+1}\n")

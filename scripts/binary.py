@@ -55,8 +55,8 @@ def main():
     val_anns_pth = cfg["global_paths"]["val_anns_pth"]
     test_anns_pth = cfg["global_paths"]["test_anns_pth"]
 
-    binary_anns_csv = ["failed_crop_subset"]["failed_crop_binary_anns"]
-    failed_crop_imgs_json_pth = ["failed_crop_subset"]["failed_crop_json"]
+    binary_anns_csv = cfg["failed_crop_subset"]["failed_crop_binary_anns"]
+    failed_crop_imgs_json_pth = cfg["failed_crop_subset"]["failed_crop_json"]
 
     # Remove existing training results file if it exists
     if os.path.exists(training_results):
@@ -93,7 +93,7 @@ def main():
 
         # Train the model and get the loss history
         results = main_train_eval(
-            train_loader, val_loader, n_epochs, mode="binary", use_wandb=args.use_wandb
+            train_loader, val_loader, n_epochs, target_cls, mode="binary", use_wandb=args.use_wandb
         )
 
         with open(training_results, "a") as f:
