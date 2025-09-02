@@ -1,7 +1,7 @@
 import os
 import argparse
 import shutil
-from bioscan_imgfilter.data_processing.one_hot_encode_annotations import (
+from bioscan_imgfilter.data_processing.one_hot_encode_anns import (
     binary_annotate_data,
     write_multiclass_binary_anns_csv,
     model_id_to_class_map,
