@@ -83,7 +83,7 @@ if __name__ == "__main__":
 
     output_dir = "dataset/output"
 
-    csv_file = cfg["test_classes"]["test_anns"]
+    csv_file = cfg["sample_classes"]["sample_anns"]
     dropout = cfg["multilabel"]["dropout"]
     classes = cfg["global_classes"]["classes"]
     categories = cfg["global_classes"]["classes"]

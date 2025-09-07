@@ -17,14 +17,20 @@ global_paths:
   bioscan_5m_metadata: "dataset/metadata/BIOSCAN_5M_Insect_Dataset_metadata.csv"
   cropped_bioscan_5m_imgs: "dataset/BIOSCAN_5M_cropped_256"
 
-test_classes:
-  test_data: "dataset/test_imgs/"
-  uncropped: "dataset/test_imgs/uncropped"
-  cropped: "dataset/test_imgs/cropped"
+sample_classes:
+  sample_data: "dataset/sample_imgs/"
+  uncropped: "dataset/sample_imgs/uncropped"
+  cropped: "dataset/sample_imgs/cropped"
+
   random_sample_25k_file: "random_sample_25k.csv"
   zero_px_imgs_file: "zero_px_imgs.csv"
-  test_anns: "dataset/metadata/test_anns.csv"
-  test_imgs_json_pth: "dataset/metadata/test_imgs.json"
+  failed_crop_imgs_file: "failed_crop_imgs.csv"
+  git_reported_imgs_file: "git_reported_imgs.csv"
+
+  sample_anns: "dataset/metadata/sample_anns.csv"
+  sample_imgs_json_pth: "dataset/metadata/sample_imgs.json"
+  git_reported_imgs_arr: ["CRCBC7827-23", "CRCEA8988-21", "CRBLC51787-22", "CRBOE32037-23", "CRTRA5197-22", "GMTXX13099-23", "GMMOZ11014-23", "GMCEC19390-21"]
+
 
 verified_imgs:
   json_path: "dataset/metadata/verifications.json"
@@ -41,7 +47,7 @@ global_classes:
 
 global_finetuning_settings:
   batch_size: 64
-  n_epochs: 2
+  n_epochs: 15
   train_ratio: 0.50
   val_ratio: 0.35
 

@@ -70,7 +70,7 @@ if __name__ == "__main__":
     categories = cfg["global_classes"]["classes"]
     lr = cfg["multilabel"]["learning_rate"]
     weight_decay = cfg["multilabel"]["weight_decay"]
-    verified_test_anns = cfg["test_classes"]["test_anns"]
+    verified_sample_anns = cfg["sample_classes"]["sample_anns"]
 
     # Setup model
     model, device = initialize_multi_class_label_model(dropout, len(classes))
@@ -78,7 +78,7 @@ if __name__ == "__main__":
 
     # Run evaluation
     val_class_report, val_conf_matrix = evaluation(
-        verified_test_anns, model, ckpt, confidence_threshold=0.0
+        verified_sample_anns, model, ckpt, confidence_threshold=0.0
     )
     print(val_class_report)
     print(val_conf_matrix)

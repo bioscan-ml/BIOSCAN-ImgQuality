@@ -153,7 +153,7 @@ def main():
     config_path = "config.yaml"
     cfg = open_config(config_path)
 
-    directory_path = "dataset/test_imgs/cropped"
+    directory_path = cfg["sample_classes"]["cropped"]
     # remove_duplicate_files_in_dirs(input_dir, output_dir)
     print(count_dir_imgs(directory_path))
 

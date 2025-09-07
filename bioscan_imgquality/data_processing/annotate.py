@@ -116,6 +116,7 @@ def binary_annotate_data(input_imgs, classes, id_to_class_map, target_cls):
 
     return annotations
 
+
 # Updates the pipelined model's annotations with the new target class at each iteration
 def update_pipelined_anns_labels_and_filter_val(
     ann_splits, id_to_class_map, val_anns_pth, classified, cls
@@ -143,13 +144,13 @@ def update_pipelined_anns_labels_and_filter_val(
 
 
 # writes the annotations to a csv file
-def write_multilabel_anns_to_csv(classes, annotations, test_anns_csv):
+def write_multilabel_anns_to_csv(classes, annotations, sample_anns_csv):
 
     # Remove existing annotations
-    if os.path.exists(test_anns_csv):
-        os.remove(test_anns_csv)
+    if os.path.exists(sample_anns_csv):
+        os.remove(sample_anns_csv)
 
-    with open(test_anns_csv, "a", newline="") as f:
+    with open(sample_anns_csv, "a", newline="") as f:
         writer = csv.writer(f)
 
         # add the filename and class headers at the top
@@ -160,7 +161,7 @@ def write_multilabel_anns_to_csv(classes, annotations, test_anns_csv):
             row = [img_path] + [label_dict[cls] for cls in classes]
             writer.writerow(row)
 
-    print(f"Appended annotations to: {test_anns_csv}")
+    print(f"Appended annotations to: {sample_anns_csv}")
 
 
 def write_multiclass_binary_anns_csv(annotations, sample_anns_csv):
@@ -189,7 +190,7 @@ if __name__ == "__main__":
     cfg = open_config(config_path)
     classes = cfg["global_classes"]["classes"]
     class_label_map = cfg["global_classes"]["class_label_map"]
-    test_anns = cfg["test_classes"]["test_anns"]
+    sample_anns = cfg["sample_classes"]["sample_anns"]
     bioscan_5m_imgs = cfg["global_paths"]["bioscan_5m_imgs"]
     verified_imgs_json_path = cfg["verified_imgs"]["json_path"]
 
@@ -206,4 +207,4 @@ if __name__ == "__main__":
         bioscan_5m_imgs, classes, class_label_map, id_to_class_map, multilabel_mode=True
     )
     # write_multiclass_binary_anns_csv(annotations, failed_crop_anns)
-    write_multilabel_anns_to_csv(classes, annotations, test_anns)
+    write_multilabel_anns_to_csv(classes, annotations, sample_anns)
