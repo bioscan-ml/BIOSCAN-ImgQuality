@@ -32,7 +32,7 @@ def main():
     cfg = open_config(config_path)
 
     # Define image directories
-    input_dir = cfg["global_paths"]["bioscan_5m_imgs"]
+    input_dir = cfg["global_paths"]["training_imgs"]
     output_dir = cfg["global_paths"]["dst_dir"]
 
     training_results = cfg["global_paths"]["training_results"]

@@ -16,6 +16,7 @@ global_paths:
   bioscan_5m_imgs: "dataset/BIOSCAN_5M_original_256/bioscan5m/images/original_256"
   bioscan_5m_metadata: "dataset/metadata/BIOSCAN_5M_Insect_Dataset_metadata.csv"
   cropped_bioscan_5m_imgs: "dataset/BIOSCAN_5M_cropped_256"
+  training_imgs: "dataset/training_data/"
 
 sample_classes:
   sample_data: "dataset/sample_imgs/"

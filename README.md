@@ -71,9 +71,22 @@ The pipelined approach performs a series of binary classifications to sequential
 conda env create -f environment.yml -n bioscan_imgquality
 conda activate bioscan_imgquality
 ```
-## 2. Download dataset
-```shellpip install huggingface_hub
-huggingface-cli download bioscan-img-filter/img-filter-dataset --repo-type dataset --include "dataset/*" --local-dir .
+## 2. Download data
+Download the dataset and metadata
+```shell
+
+# Download dataset
+
+mkdir dataset
+
+cd dataset
+
+huggingface-cli download bioscan-ml/imgquality --repo-type dataset --include "training_data/*" --local-dir .
+
+# Download metadata
+ 
+huggingface-cli download bioscan-ml/imgquality --repo-type dataset --include "metadata/*" --local-dir .
+
 ```
 
 ## 3. Download checkpoints
@@ -83,13 +96,13 @@ Download checkpoints for multiclass and binary classification.
 huggingface-cli download bioscan-ml/imgquality --repo-type dataset --include "checkpoints/*" --local-dir .
 ```
 
-## 4. Filter images
+## 4. Get image quality
 Upon pasting the path to your input images, the categorized output will be stored in *classified_output*
 ```shell
 python -m scripts.get_img_quality.py --input ~/path/to/input/images --output classified_output
 ```
 ## 5. Additional Details: understanding performance
-### Train and evaluate the model
+### Model training
 
 #### Training with wandb ENABLED
 
