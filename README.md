@@ -68,12 +68,11 @@ The pipelined approach performs a series of binary classifications to sequential
 ## 1. Setup Environment 
 ### Download [Anaconda](https://www.anaconda.com/download) onto your computer 
 ```shell
-conda env create -f environment.yml -n Bioscan-ImgFilter
-conda activate Bioscan-ImgFilter
+conda env create -f environment.yml -n bioscan_imgquality
+conda activate bioscan_imgquality
 ```
 ## 2. Download dataset
-```shell
-pip install huggingface_hub
+```shellpip install huggingface_hub
 huggingface-cli download bioscan-img-filter/img-filter-dataset --repo-type dataset --include "dataset/*" --local-dir .
 ```
 
@@ -81,13 +80,13 @@ huggingface-cli download bioscan-img-filter/img-filter-dataset --repo-type datas
 Download checkpoints for multiclass and binary classification.
 
 ```shell
-huggingface-cli download bioscan-img-filter/ckpt --repo-type dataset --include "checkpoints/*" --local-dir .
+huggingface-cli download bioscan-ml/imgquality --repo-type dataset --include "checkpoints/*" --local-dir .
 ```
 
 ## 4. Filter images
 Upon pasting the path to your input images, the categorized output will be stored in *classified_output*
 ```shell
-python -m scripts.filter_imgs --input ~/path/to/input/images --output classified_output
+python -m scripts.get_img_quality.py --input ~/path/to/input/images --output classified_output
 ```
 ## 5. Additional Details: understanding performance
 ### Train and evaluate the model
@@ -102,24 +101,16 @@ python -m scripts.filter_imgs --input ~/path/to/input/images --output classified
     # Paste your wandb API key
     ```
 
-    *Multiclass model training:*
+    *Multilabel model training:*
     ```
-    python -m scripts.multiclass --use_wandb True
-    ```
-    *Binary model training:*
-    ```
-    python -m scripts.binary --use_wandb True 
+    python -m scripts.multilabel --use_wandb True
     ```
 
-    *Pipelined model training:*
-    ```
-    python -m scripts.pipelined --use_wandb True 
-    ```
 
 #### Training with wandb DISABLED
 *Exclude the wandb tag, for example:*
 ```
-python -m scripts.multiclass
+python -m scripts.multilabel
 ```
 
 

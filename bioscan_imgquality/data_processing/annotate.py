@@ -195,9 +195,6 @@ if __name__ == "__main__":
     verified_imgs_json_path = cfg["verified_imgs"]["json_path"]
 
     failed_crop_imgs_json_pth = cfg["failed_crop_subset"]["failed_crop_json"]
-    failed_crop_multiclass_anns = cfg["failed_crop_subset"][
-        "failed_crop_multiclass_anns"
-    ]
 
     id_to_class_map = model_id_to_class_map(
         verified_imgs_json_path, multilabel_mode=True

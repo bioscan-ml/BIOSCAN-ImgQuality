@@ -209,11 +209,11 @@ def main():
     # )
 
     ### To get git reported images ###
-    # process_ids = get_similar_imgs(git_reported_imgs_arr, num_results = 25)
+    process_ids = get_similar_imgs(git_reported_imgs_arr, num_results = 25)
 
-    # process_ids = remove_existing_ids(
-    #     process_ids, training_annotations, existing_sample_imgs_json_pth, sample_imgs_cropped
-    # )
+    process_ids = remove_existing_ids(
+        process_ids, training_annotations, existing_sample_imgs_json_pth, sample_imgs_cropped
+    )
 
     ### To get failed crop images ###
     # process_ids = img_ids_to_set(failed_crop_pth)
@@ -224,7 +224,7 @@ def main():
         bioscan_5m_imgs,
         csv_dest_dir,
         sample_imgs_uncropped,
-        random_sample_25k_file_name,
+        git_reported_file_name,
     )
 
     # gets corresponding cropped test images
@@ -233,7 +233,7 @@ def main():
         cropped_bioscan_5m_imgs,
         csv_dest_dir,
         sample_imgs_cropped,
-        random_sample_25k_file_name,
+        git_reported_file_name,
     )
 
 

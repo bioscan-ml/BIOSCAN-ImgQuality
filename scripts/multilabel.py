@@ -38,7 +38,7 @@ def main():
     training_results = cfg["global_paths"]["training_results"]
 
     # Define annotation directories
-    img_anns = cfg["failed_crop_subset"]["failed_crop_anns"]
+    img_anns = cfg["global_paths"]["training_anns"]
     train_anns_pth = cfg["global_paths"]["train_anns_pth"]
     val_anns_pth = cfg["global_paths"]["val_anns_pth"]
     test_anns_pth = cfg["global_paths"]["test_anns_pth"]

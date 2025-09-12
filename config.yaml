@@ -8,7 +8,7 @@ global_paths:
   training_results: "scripts/training_results.txt"
   misclassified_dir: "misclassified_imgs"
 
-  training_annotations: "dataset/metadata/training_annotations.csv"
+  training_anns: "dataset/metadata/training_anns.csv"
   train_anns_pth: "dataset/data_splits/train_annotations"
   val_anns_pth: "dataset/data_splits/val_annotations"
   test_anns_pth: "dataset/data_splits/test_annotations"
@@ -48,8 +48,8 @@ global_classes:
 global_finetuning_settings:
   batch_size: 64
   n_epochs: 15
-  train_ratio: 0.50
-  val_ratio: 0.35
+  train_ratio: 0.70
+  val_ratio: 0.15
 
 pipelined:
   learning_rate: 0.01
