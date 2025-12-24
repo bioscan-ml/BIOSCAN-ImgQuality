@@ -12,6 +12,7 @@ from sklearn.metrics import (
     confusion_matrix,
     multilabel_confusion_matrix,
 )
+from bioscan_imgquality.models.shared_multilabel_model import SharedDualResNet
 
 
 def set_seed(seed=42):
@@ -125,16 +126,10 @@ def initialize_multi_class_label_model(dropout, n_classes):
 
 
 def initialize_shared_dual_stream_model(dropout, num_classes):
-    from bioscan_imgquality.models.shared_multilabel_model import SharedDualResNet
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model = SharedDualResNet(num_classes=num_classes, dropout=dropout).to(device)
     return model, device
 
-def initialize_dual_stream_model(dropout, num_classes):
-    from bioscan_imgquality.models.shared_multilabel_model import DualStreamModel
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    model = DualStreamModel(num_classes, dropout).to(device)
-    return model, device
 
 # Get binary BCE loss function
 def get_binary_loss_fn(class_weights=None):
