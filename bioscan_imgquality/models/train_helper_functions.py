@@ -29,11 +29,14 @@ def open_config(config_path):
     return cfg
 
 
-def write_training_results(output_file, results):
+def write_training_results(output_file, train_df_breakdown, val_df_breakdown, test_df_breakdown, results):
     # Open the file in append mode to add content without overwriting
     with open(output_file, "a") as f:
         # Write the formatted output to the file
         f.write(
+            f"\nTrain image breakdown: {train_df_breakdown} "
+            f"\nVal image breakdown: {val_df_breakdown} "
+            f"\nTest image breakdown: {test_df_breakdown}\n "
             f"\nBest Epoch: {results['best_epoch']} "
             f"\nBest Val Loss: {results['best_val_loss']} "
             f"\nBest Classification Report:\n\n{results['val_class_report']} "
@@ -120,6 +123,18 @@ def initialize_multi_class_label_model(dropout, n_classes):
 
     return model, device
 
+
+def initialize_shared_dual_stream_model(dropout, num_classes):
+    from bioscan_imgquality.models.shared_multilabel_model import SharedDualResNet
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    model = SharedDualResNet(num_classes=num_classes, dropout=dropout).to(device)
+    return model, device
+
+def initialize_dual_stream_model(dropout, num_classes):
+    from bioscan_imgquality.models.shared_multilabel_model import DualStreamModel
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    model = DualStreamModel(num_classes, dropout).to(device)
+    return model, device
 
 # Get binary BCE loss function
 def get_binary_loss_fn(class_weights=None):

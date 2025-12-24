@@ -15,7 +15,7 @@ global_paths:
 
   bioscan_5m_imgs: "dataset/BIOSCAN_5M_original_256/bioscan5m/images/original_256"
   bioscan_5m_metadata: "dataset/metadata/BIOSCAN_5M_Insect_Dataset_metadata.csv"
-  cropped_bioscan_5m_imgs: "dataset/BIOSCAN_5M_cropped_256"
+  cropped_bioscan_5m_imgs: "dataset/BIOSCAN_5M_cropped_256/bioscan5m/images/cropped_256"
   training_imgs: "dataset/training_data/"
 
 sample_classes:
@@ -49,8 +49,8 @@ global_classes:
 global_finetuning_settings:
   batch_size: 64
   n_epochs: 15
-  train_ratio: 0.70
-  val_ratio: 0.15
+  val_test_ratio: 0.30
+  test_ratio: 0.50
 
 pipelined:
   learning_rate: 0.01

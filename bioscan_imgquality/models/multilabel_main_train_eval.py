@@ -5,6 +5,8 @@ from torch.optim.lr_scheduler import ReduceLROnPlateau
 from bioscan_imgquality.models.train_eval import evaluation, training
 from bioscan_imgquality.models.train_helper_functions import (
     compute_metrics,
+    initialize_dual_stream_model,
+    initialize_shared_dual_stream_model,
     initialize_multi_class_label_model,
     open_config,
     set_seed,

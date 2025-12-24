@@ -100,14 +100,14 @@ def remove_existing_ids(
             process_ids.discard(img_name)
 
     # If test data has been previously sampled (sample_imgs.json), remove them from current sample
-    if os.path.exists(existing_sample_data_json_path):
-        with open(existing_sample_data_json_path, "r") as f:
-            json_data = json.load(f)
+    # if os.path.exists(existing_sample_data_json_path):
+    #     with open(existing_sample_data_json_path, "r") as f:
+    #         json_data = json.load(f)
 
-            # Extract all image IDs from the JSON data and remove them from process_ids
-            for item in json_data:
-                if "id" in item and isinstance(item["id"], str):
-                    process_ids.discard(item["id"])
+    #         # Extract all image IDs from the JSON data and remove them from process_ids
+    #         for item in json_data:
+    #             if "id" in item and isinstance(item["id"], str):
+    #                 process_ids.discard(item["id"])
 
     # Remove if has already been chosen and is in the sample_imgs directory
     if os.path.isdir(cropped_imgs_dir):
@@ -183,22 +183,22 @@ def main():
 
     ### Get a random sample of images ###
     # Note: pick larger sample size than needed incase image already in train/test and needs to be removed
-    process_ids = random_sample_metadata(
-        bioscan_5m_metadata, sample_size=50422, seed=42
-    )
+    # process_ids = random_sample_metadata(
+    #     bioscan_5m_metadata, sample_size=50422, seed=42
+    # )
 
-    # remove any images that have been used as training data or have already been selected as test images
-    process_ids = remove_existing_ids(
-        process_ids,
-        training_annotations,
-        existing_sample_imgs_json_pth,
-        sample_imgs_cropped,
-    )
+    # # remove any images that have been used as training data or have already been selected as test images
+    # process_ids = remove_existing_ids(
+    #     process_ids,
+    #     training_annotations,
+    #     existing_sample_imgs_json_pth,
+    #     sample_imgs_cropped,
+    # )
 
-    # If oversampled, trim set to number of images required
-    process_ids = trim_sample_data_to_exact_size(
-        process_ids, required_sample_size=25211
-    )
+    # # If oversampled, trim set to number of images required
+    # process_ids = trim_sample_data_to_exact_size(
+    #     process_ids, required_sample_size=25211
+    # )
 
     ### Get all images that are less than or equal to a specified pixel size ###
     # process_ids = load_low_measurement_ids(bioscan_5m_metadata, px_size=0)
@@ -209,14 +209,15 @@ def main():
     # )
 
     ### To get git reported images ###
-    process_ids = get_similar_imgs(git_reported_imgs_arr, num_results = 25)
+    # process_ids = get_similar_imgs(git_reported_imgs_arr, num_results = 25)
 
-    process_ids = remove_existing_ids(
-        process_ids, training_annotations, existing_sample_imgs_json_pth, sample_imgs_cropped
-    )
+    # process_ids = remove_existing_ids(
+    #     process_ids, training_annotations, existing_sample_imgs_json_pth, sample_imgs_cropped
+    # )
 
     ### To get failed crop images ###
-    # process_ids = img_ids_to_set(failed_crop_pth)
+    process_ids = img_ids_to_set(failed_crop_pth)
+
 
     # gets uncropped sample images and specifiy the file name depending on the the type of sample you are collecting
     get_sample_images(
@@ -224,7 +225,10 @@ def main():
         bioscan_5m_imgs,
         csv_dest_dir,
         sample_imgs_uncropped,
-        git_reported_file_name,
+        # git_reported_file_name,
+        # random_sample_25k_file_name
+        # zero_px_imgs_file_name
+        failed_crop_file_name
     )
 
     # gets corresponding cropped test images
@@ -233,7 +237,10 @@ def main():
         cropped_bioscan_5m_imgs,
         csv_dest_dir,
         sample_imgs_cropped,
-        git_reported_file_name,
+        # git_reported_file_name,
+        # random_sample_25k_file_name
+        # zero_px_imgs_file_name
+        failed_crop_file_name
     )
 
 

@@ -13,6 +13,40 @@ def load_annotations(input_dir, file_name):
     with open(os.path.join(input_dir, file_name)) as f:
         return json.load(f)
 
+def copy_sample_imgs(input_imgs, sample_json, dest_dir):
+    # Load the sample data
+    with open(sample_json, "r") as f:
+        sample_data = json.load(f)
+
+    # Create destination directory
+    os.makedirs(dest_dir, exist_ok=True)
+
+    # Extract IDs from the JSON (it's a list of objects)
+    sample_ids = {item["id"] for item in sample_data}
+    print(f"Looking for {len(sample_ids)} sample images")
+
+    copied_count = 0
+    
+    # Walk through the input directory
+    for dirpath, _, filenames in os.walk(input_imgs):
+        for img in filenames:
+            # Skip non-image files
+            if not img.lower().endswith(('.jpg', '.jpeg', '.png')):
+                continue
+                
+            img_name = os.path.splitext(img)[0]
+            
+            # Check if this image ID is in our sample list
+            if img_name in sample_ids:
+                img_path = os.path.join(dirpath, img)
+                dest_path = os.path.join(dest_dir, img)  # Fixed: was undefined
+                
+                shutil.copy(img_path, dest_path)
+                copied_count += 1
+                print(f"Copied: {img} -> {dest_path}")
+    
+    print(f"Copied {copied_count} images to {dest_dir}")
+    
 
 def move_directory(source, dest):
     if not os.path.exists(dest):
@@ -153,13 +187,15 @@ def main():
     config_path = "config.yaml"
     cfg = open_config(config_path)
 
-    directory_path = cfg["sample_classes"]["cropped"]
+    directory_path = cfg["sample_classes"]["sample_data"]
     # remove_duplicate_files_in_dirs(input_dir, output_dir)
     print(count_dir_imgs(directory_path))
 
     bioscan_5m_imgs = cfg["global_paths"]["bioscan_5m_imgs"]
     bioscan_5m_metadata = cfg["global_paths"]["bioscan_5m_metadata"]
     classes = cfg["global_classes"]["classes"]
+    sample_json = cfg["sample_classes"]["sample_imgs_json_pth"]
+    dest_dir = cfg["sample_classes"]["sample_data"]
 
     train_dirs = "dataset/training"
 
@@ -167,6 +203,7 @@ def main():
 
     # img_name = ".jpg"
     # find_and_display_image(img_name, bioscan_5m_imgs)
+    # copy_sample_imgs(bioscan_5m_imgs, sample_json, dest_dir)
 
 
 if __name__ == "__main__":

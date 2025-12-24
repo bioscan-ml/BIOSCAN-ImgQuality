@@ -32,20 +32,22 @@ def main():
     cfg = open_config(config_path)
 
     # Define image directories
-    input_dir = cfg["global_paths"]["training_imgs"]
+    uncropped_dir = cfg["global_paths"]["bioscan_5m_imgs"]
+    cropped_dir = cfg["global_paths"]["cropped_bioscan_5m_imgs"]
+
     output_dir = cfg["global_paths"]["dst_dir"]
 
     training_results = cfg["global_paths"]["training_results"]
 
     # Define annotation directories
-    img_anns = cfg["global_paths"]["training_anns"]
+    img_anns = cfg["sample_classes"]["sample_anns"]
     train_anns_pth = cfg["global_paths"]["train_anns_pth"]
     val_anns_pth = cfg["global_paths"]["val_anns_pth"]
     test_anns_pth = cfg["global_paths"]["test_anns_pth"]
 
     # Define split ratios
-    train_ratio = cfg["global_finetuning_settings"]["train_ratio"]
-    val_ratio = cfg["global_finetuning_settings"]["val_ratio"]
+    val_test_ratio = cfg["global_finetuning_settings"]["val_test_ratio"]
+    test_ratio = cfg["global_finetuning_settings"]["test_ratio"]
 
     # Specify the batch size for the data loaders
     batch_size = cfg["global_finetuning_settings"]["batch_size"]
@@ -56,8 +58,8 @@ def main():
         os.remove(training_results)
 
     # get data splits
-    train_df, val_df, test_df = get_global_split(
-        train_ratio, val_ratio, img_anns, output_dir, seed=42
+    train_df, val_df, test_df, train_df_breakdown, val_df_breakdown, test_df_breakdown = get_global_split(
+        val_test_ratio, test_ratio, img_anns, output_dir, seed=42
     )
 
     train_df, val_df, test_df = split_to_csv(
@@ -66,7 +68,7 @@ def main():
 
     # get the datasets
     train_data, val_data = get_multilabel_datasets(
-        train_anns_pth, val_anns_pth, input_dir
+        train_anns_pth, val_anns_pth, uncropped_dir, cropped_dir
     )
 
     # Call the function to get the data loaders
@@ -77,9 +79,9 @@ def main():
         train_loader, val_loader, n_epochs, use_wandb=args.use_wandb
     )
 
-    write_training_results(training_results, results)
+    write_training_results(training_results, train_df_breakdown, val_df_breakdown, test_df_breakdown, results)
 
-    shutil.rmtree(output_dir)
+    # shutil.rmtree(output_dir)
 
 
 if __name__ == "__main__":

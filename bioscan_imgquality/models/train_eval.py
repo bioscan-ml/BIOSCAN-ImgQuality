@@ -11,8 +11,10 @@ def evaluation(model, val_loader, loss_fn, act_fn, device, mode="binary"):
     unclassified = []
 
     with torch.no_grad():
-        for input_batch, target_batch, paths in val_loader:
-            input_batch = input_batch.to(device)
+        for uncropped_batch, cropped_batch, target_batch, paths in val_loader:
+
+            uncropped_batch = uncropped_batch.to(device)
+            cropped_batch = cropped_batch.to(device)
 
             # Adjust target formatting based on mode
             if mode == "binary":
@@ -23,7 +25,9 @@ def evaluation(model, val_loader, loss_fn, act_fn, device, mode="binary"):
                 target_batch = target_batch.float().to(device)
 
             # Forward pass
-            logits = model(input_batch)
+            # logits = model(uncropped_batch, cropped_batch) # shared backbone (cropped + uncropped)
+            logits = model(uncropped_batch) # uncropped only 
+
             val_loss = loss_fn(logits, target_batch)
             total_val_loss += val_loss.item() / len(val_loader)
 
@@ -80,8 +84,9 @@ def training(model, train_loader, loss_fn, act_fn, optimizer, device, mode="bina
     all_train_predictions = []
 
     model.train()
-    for input_batch, target_batch, path in tqdm(train_loader, total=len(train_loader)):
-        input_batch = input_batch.to(device)
+    for uncropped_batch, cropped_batch, target_batch, path in tqdm(train_loader, total=len(train_loader)):
+        uncropped_batch = uncropped_batch.to(device)
+        cropped_batch = cropped_batch.to(device)
 
         # Set target format
         if mode == "binary":
@@ -92,7 +97,13 @@ def training(model, train_loader, loss_fn, act_fn, optimizer, device, mode="bina
             target_batch = target_batch.float().to(device)
 
         # Forward pass
-        logits = model(input_batch)
+
+        # for shared backbone (Cropped + uncropped)
+        # logits = model(uncropped_batch, cropped_batch)
+
+        # for only uncropped
+        logits = model(uncropped_batch)
+
 
         # Compute loss
         loss = loss_fn(logits, target_batch)

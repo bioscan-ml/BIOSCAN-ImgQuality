@@ -1,10 +1,14 @@
+import json
 import os
 import csv
+import pickle
 import shutil
 import torch
 from PIL import Image
 from bioscan_imgquality.data_processing.dataloaders import get_transforms
 from bioscan_imgquality.models.train_helper_functions import (
+    initialize_dual_stream_model,
+    initialize_shared_dual_stream_model,
     initialize_multi_class_label_model,
     open_config,
 )
@@ -20,59 +24,63 @@ Output: an "output" directory which sorts images into folders based on their ima
 Note: This file is meant to be run localy/for testing purposes, use "get_img_quality.py" for external user defined image paths. 
 """
 
+def classify_imgs_by_img_quality(
+    input_file, inference_csv, uncropped_cache_file, cropped_cache_file, categories
+):
+    # Load cached paths
+    with open(uncropped_cache_file, "rb") as f:
+        uncropped_cache = pickle.load(f)
+    with open(cropped_cache_file, "rb") as f:
+        cropped_cache = pickle.load(f)
 
-# CSV + Folder Setup
-def create_csvs(output_dir):
-    csv_writers = {}
-    for cls in categories:
-        class_dir = os.path.join(output_dir, cls)
-        os.makedirs(class_dir, exist_ok=True)
-        csv_path = os.path.join(class_dir, f"{cls}.csv")
-        f = open(csv_path, mode="w", newline="")
-        writer = csv.writer(f)
-        csv_writers[cls] = writer
-    return csv_writers
+    # Remove old CSV if exists
+    if os.path.exists(inference_csv):
+        os.remove(inference_csv)
 
+    # Load JSON input
+    with open(input_file, "r") as f:
+        data = json.load(f)
 
-def classify_imgs_by_img_quality(csv_file, output_dir, confidence_threshold=0.0):
+    # Open CSV once for writing
+    with open(inference_csv, "w", newline="") as csvfile:
+        writer = csv.writer(csvfile)
+        header = ["filename"] + [f"{cat}_probability" for cat in categories]
+        writer.writerow(header)
 
-    os.makedirs(output_dir, exist_ok=True)
+        # Iterate over JSON items
+        for item in data:
+            img_id = item["id"]
 
-    csv_writers = create_csvs(output_dir)
+            uncropped_path = uncropped_cache.get(img_id)
+            cropped_path = cropped_cache.get(img_id)
 
-    # Read image paths from CSV file
-    with open(csv_file, "r") as f:
-        reader = csv.reader(f)
-        for row in reader:
-            img_path = row[0]
-            if not os.path.isfile(img_path):
-                print(f"Skipping missing file: {img_path}")
-                continue
-
-            filename = os.path.basename(img_path)
-            name_only = os.path.splitext(filename)[0]
-
-            image = Image.open(img_path).convert("RGB")
+            # Load images
+            uncropped_img = Image.open(uncropped_path).convert("RGB")
+            cropped_img = Image.open(cropped_path).convert("RGB")
 
             # Transforms
             _, inference_transform = get_transforms()
-            input_tensor = inference_transform(image).unsqueeze(0).to(device)
+            uncropped_tensor = inference_transform(uncropped_img).unsqueeze(0).to(device)
+            cropped_tensor = inference_transform(cropped_img).unsqueeze(0).to(device)
 
+            # Multilabel inference
             with torch.no_grad():
-                logits = model(input_tensor)
-                probs = torch.softmax(logits, dim=1)
-                predicted_label = torch.argmax(probs).item()
-                confidence = probs[0][predicted_label].item()
+                # logits = model(uncropped_tensor, cropped_tensor)
+                logits = model(uncropped_tensor)
 
-            if confidence < confidence_threshold:
-                continue
+                probs = torch.sigmoid(logits)[0].cpu().numpy()
 
-            class_name = categories[predicted_label]
-            dest_path = os.path.join(output_dir, class_name, filename)
-            shutil.copy(img_path, dest_path)
-            csv_writers[class_name].writerow([name_only])
-            print(f"{filename} -> {class_name} (Conf: {confidence:.2f})")
+            # Skip 'valid' class in output
+            valid_idx = classes.index('valid') if 'valid' in classes else None
+            # csv_row = [img_id] + [
+            #     f"{p:.4f}" for i, p in enumerate(probs) if valid_idx is None or i != valid_idx
+            # ]
+            csv_row = [img_id] + [
+                f"{p:.4f}" for i, p in enumerate(probs)
+            ]
 
+            writer.writerow(csv_row)
+            print(f"Processed {img_id}")
 
 # Run
 if __name__ == "__main__":
@@ -81,12 +89,15 @@ if __name__ == "__main__":
     config_path = "config.yaml"
     cfg = open_config(config_path)
 
-    output_dir = "dataset/output"
+    output_dir = "dataset/inference_output"
+    inference_csv = "dataset/inference.csv"
+    uncropped_pckl_file_pth = 'dataset/BIOSCAN_5M_original_256/bioscan5m/images/original_256/path_cache.pkl'
+    cropped_pckl_file_pth = 'dataset/BIOSCAN_5M_cropped_256/bioscan5m/images/cropped_256/path_cache.pkl'
 
-    csv_file = cfg["sample_classes"]["sample_anns"]
+    input_file = cfg["sample_classes"]["sample_imgs_json_pth"]
     dropout = cfg["multilabel"]["dropout"]
     classes = cfg["global_classes"]["classes"]
-    categories = cfg["global_classes"]["classes"]
+    categories = [cls for cls in classes if cls != 'valid']
     lr = cfg["multilabel"]["learning_rate"]
     weight_decay = cfg["multilabel"]["weight_decay"]
 
@@ -96,8 +107,8 @@ if __name__ == "__main__":
     model.load_state_dict(checkpoint["model_state_dict"])
     model.eval()
 
-    # Applies inference and records results in a csv file
-    classify_imgs_by_img_quality(csv_file, output_dir, confidence_threshold=0.0)
+    # Applies inference and records results 
+    classify_imgs_by_img_quality(input_file, inference_csv, uncropped_pckl_file_pth, cropped_pckl_file_pth, classes)
 
     # Delete the initial test image csv file (optional)
-    # os.remove(csv_file)
+    # os.remove(input_file)
