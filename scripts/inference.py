@@ -7,7 +7,6 @@ import torch
 from PIL import Image
 from bioscan_imgquality.data_processing.dataloaders import get_transforms
 from bioscan_imgquality.models.train_helper_functions import (
-    initialize_dual_stream_model,
     initialize_shared_dual_stream_model,
     initialize_multi_class_label_model,
     open_config,
@@ -44,12 +43,12 @@ def classify_imgs_by_img_quality(
     # Open CSV once for writing
     with open(inference_csv, "w", newline="") as csvfile:
         writer = csv.writer(csvfile)
-        header = ["filename"] + [f"{cat}_probability" for cat in categories]
+        header = ["filename"] + [f"{cat}_probability" for cat in categories] 
         writer.writerow(header)
 
         # Iterate over JSON items
         for item in data:
-            img_id = item["id"]
+            img_id = item["model_id"]
 
             uncropped_path = uncropped_cache.get(img_id)
             cropped_path = cropped_cache.get(img_id)
@@ -65,8 +64,8 @@ def classify_imgs_by_img_quality(
 
             # Multilabel inference
             with torch.no_grad():
-                # logits = model(uncropped_tensor, cropped_tensor)
-                logits = model(uncropped_tensor)
+                logits = model(uncropped_tensor, cropped_tensor)
+                # logits = model(uncropped_tensor)
 
                 probs = torch.sigmoid(logits)[0].cpu().numpy()
 
@@ -90,7 +89,7 @@ if __name__ == "__main__":
     cfg = open_config(config_path)
 
     output_dir = "dataset/inference_output"
-    inference_csv = "dataset/inference.csv"
+    inference_csv = "dataset/predictions.csv"
     uncropped_pckl_file_pth = 'dataset/BIOSCAN_5M_original_256/bioscan5m/images/original_256/path_cache.pkl'
     cropped_pckl_file_pth = 'dataset/BIOSCAN_5M_cropped_256/bioscan5m/images/cropped_256/path_cache.pkl'
 
@@ -102,7 +101,7 @@ if __name__ == "__main__":
     weight_decay = cfg["multilabel"]["weight_decay"]
 
     # Setup model
-    model, device = initialize_multi_class_label_model(dropout, len(classes))
+    model, device = initialize_shared_dual_stream_model(dropout, len(classes))
     checkpoint = torch.load(cfg["multilabel"]["ckpt_path"], map_location=device)
     model.load_state_dict(checkpoint["model_state_dict"])
     model.eval()

@@ -5,7 +5,6 @@ from PIL import Image
 import os, csv
 from bioscan_imgquality.data_processing.dataloaders import get_transforms
 from bioscan_imgquality.models.train_helper_functions import (
-    initialize_dual_stream_model,
     initialize_shared_dual_stream_model,
     initialize_multi_class_label_model,
     open_config,

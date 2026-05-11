@@ -142,20 +142,25 @@ def get_sample_images(
         writer = csv.writer(f)
 
         copied = 0
+        writer = csv.writer(f)
+        writer.writerow(["full_img_pth"]) # header
+        
         for dirpath, _, filenames in os.walk(source_dir):
             for filename in filenames:
                 file_id = os.path.splitext(filename)[0]
 
                 if file_id in process_ids:
 
+                    full_path = os.path.join(dirpath, filename)
+
                     # write the file name to corresponding text file if file doesnt already exist
-                    writer.writerow([file_id])
+                    writer.writerow([full_path])
 
-                    src_path = os.path.join(dirpath, filename)
+                    # src_path = os.path.join(dirpath, filename)
 
-                    os.makedirs(img_dest_dir, exist_ok=True)
-                    shutil.copy(src_path, img_dest_dir)
-                    copied += 1
+                    # os.makedirs(img_dest_dir, exist_ok=True)
+                    # shutil.copy(src_path, img_dest_dir)
+                    # copied += 1
 
     print(f"Copied {copied} images")
 
@@ -175,12 +180,13 @@ def main():
     zero_px_imgs_file_name = cfg["sample_classes"]["zero_px_imgs_file"]
     failed_crop_file_name = cfg["sample_classes"]["failed_crop_imgs_file"]
     git_reported_file_name = cfg["sample_classes"]["git_reported_imgs_file"]
+    verified_sample_file = cfg["sample_classes"]["verified_sample_file"]
 
     git_reported_imgs_arr = cfg["sample_classes"]["git_reported_imgs_arr"]
     existing_sample_imgs_json_pth = cfg["sample_classes"]["sample_imgs_json_pth"]
     csv_dest_dir = cfg["sample_classes"]["sample_data"]
     failed_crop_pth = cfg["failed_crop_subset"]["failed_crop_json"]
-
+    verified_imgs_pth = cfg["verified_imgs"]["json_path"]
     ### Get a random sample of images ###
     # Note: pick larger sample size than needed incase image already in train/test and needs to be removed
     # process_ids = random_sample_metadata(
@@ -216,7 +222,7 @@ def main():
     # )
 
     ### To get failed crop images ###
-    process_ids = img_ids_to_set(failed_crop_pth)
+    process_ids = img_ids_to_set(verified_imgs_pth)
 
 
     # gets uncropped sample images and specifiy the file name depending on the the type of sample you are collecting
@@ -228,20 +234,21 @@ def main():
         # git_reported_file_name,
         # random_sample_25k_file_name
         # zero_px_imgs_file_name
-        failed_crop_file_name
+        #failed_crop_file_name
+        verified_sample_file
     )
 
     # gets corresponding cropped test images
-    get_sample_images(
-        process_ids,
-        cropped_bioscan_5m_imgs,
-        csv_dest_dir,
-        sample_imgs_cropped,
-        # git_reported_file_name,
-        # random_sample_25k_file_name
-        # zero_px_imgs_file_name
-        failed_crop_file_name
-    )
+    # get_sample_images(
+    #     process_ids,
+    #     cropped_bioscan_5m_imgs,
+    #     csv_dest_dir,
+    #     sample_imgs_cropped,
+    #     # git_reported_file_name,
+    #     # random_sample_25k_file_name
+    #     # zero_px_imgs_file_name
+    #     failed_crop_file_name
+    # )
 
 
 if __name__ == "__main__":

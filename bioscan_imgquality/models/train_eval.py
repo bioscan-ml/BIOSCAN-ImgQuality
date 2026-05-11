@@ -25,8 +25,8 @@ def evaluation(model, val_loader, loss_fn, act_fn, device, mode="binary"):
                 target_batch = target_batch.float().to(device)
 
             # Forward pass
-            # logits = model(uncropped_batch, cropped_batch) # shared backbone (cropped + uncropped)
-            logits = model(uncropped_batch) # uncropped only 
+            logits = model(uncropped_batch, cropped_batch) # shared backbone (cropped + uncropped)
+            # logits = model(uncropped_batch) # uncropped only 
 
             val_loss = loss_fn(logits, target_batch)
             total_val_loss += val_loss.item() / len(val_loader)
@@ -99,11 +99,10 @@ def training(model, train_loader, loss_fn, act_fn, optimizer, device, mode="bina
         # Forward pass
 
         # for shared backbone (Cropped + uncropped)
-        # logits = model(uncropped_batch, cropped_batch)
+        logits = model(uncropped_batch, cropped_batch)
 
         # for only uncropped
-        logits = model(uncropped_batch)
-
+        # logits = model(uncropped_batch)
 
         # Compute loss
         loss = loss_fn(logits, target_batch)

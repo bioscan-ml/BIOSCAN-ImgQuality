@@ -64,7 +64,7 @@ class MultiLabelDataset(Dataset):
         row = self.dataframe.iloc[idx]
         img_id = str(row["id"])
 
-        # ✅ INSTANT LOOKUP (no os.walk!)
+        # INSTANT LOOKUP (no os.walk!)
         uncropped_path = self.uncropped_cache.get(img_id)
         cropped_path = self.cropped_cache.get(img_id)
 

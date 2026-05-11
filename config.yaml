@@ -22,7 +22,8 @@ sample_classes:
   sample_data: "dataset/sample_imgs/"
   uncropped: "dataset/sample_imgs/uncropped"
   cropped: "dataset/sample_imgs/cropped"
-
+  
+  verified_sample_file: "full_training_data_pths.csv"
   random_sample_25k_file: "random_sample_25k.csv"
   zero_px_imgs_file: "zero_px_imgs.csv"
   failed_crop_imgs_file: "failed_crop_imgs.csv"

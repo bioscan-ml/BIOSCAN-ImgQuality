@@ -5,7 +5,6 @@ from torch.optim.lr_scheduler import ReduceLROnPlateau
 from bioscan_imgquality.models.train_eval import evaluation, training
 from bioscan_imgquality.models.train_helper_functions import (
     compute_metrics,
-    initialize_dual_stream_model,
     initialize_shared_dual_stream_model,
     initialize_multi_class_label_model,
     open_config,
@@ -30,7 +29,9 @@ def main_train_eval(train_loader, val_loader, n_epochs, use_wandb=False):
 
     set_seed(seed=42)
     # Initialize the model, loss, optimizer, and training step function
-    model, device = initialize_multi_class_label_model(dropout, len(classes))
+    # model, device = initialize_multi_class_label_model(dropout, len(classes))
+    model, device = initialize_shared_dual_stream_model(dropout, len(classes))
+
     loss_fn = torch.nn.BCEWithLogitsLoss()
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
     scheduler = ReduceLROnPlateau(optimizer, "min", patience=patience, factor=factor)
