@@ -2,6 +2,21 @@ import h5py
 import numpy as np
 import pandas as pd
 
+CHUNK_SIZE = 512
+
+def get_existing_pids(output_path):
+    print("Getting exisiting pids in the hdf5...")
+    existing_pids = set()
+
+    with h5py.File(output_path , "r") as f:
+        for split in ["train", "val", "test", "unassigned"]:
+            pids = f[split]["processid"].asstr()[:]
+            existing_pids.update(f[split]["processid"].asstr()[:])
+
+    print("Finished.")
+
+    return existing_pids
+
 def append_data(data_list, entry):
     data_list["pid"].append(entry["pid"])
     data_list["cropped_images"].append(entry["img"])
@@ -42,11 +57,25 @@ def append_group(group, data):
     append_dataset(group, "multi_insect", np.array(data["multi_insect"], dtype=np.int8))
     append_dataset(group, "bad_colour_balance", np.array(data["bad_colour_balance"], dtype=np.int8))
 
+    for key in [
+        "pid",
+        "cropped_images",
+        "cropped_images_mask",
+        "empty",
+        "blurry",
+        "frag",
+        "valid",
+        "larvae",
+        "overexposed",
+        "multi_insect",
+        "bad_colour_balance",
+    ]:
+        data[key].clear()
+
+
 def create_empty_data():
     return {
         "pid": [],
-        "original_images": [],
-        "original_images_mask": [],
         "cropped_images": [],
         "cropped_images_mask": [],
         "empty": [],
@@ -59,30 +88,59 @@ def create_empty_data():
         "bad_colour_balance": []
     }
 
-def append_to_hdf5(existing_hdf5_path, output_path, source_group_name):
-    df = pd.read_csv("dataset/data_splits/annotations_with_splits.csv")
-    df = df.set_index("id")
 
-    annotation_map = df.to_dict("index")
+def append_to_hdf5(existing_hdf5_path, output_path, source_group_name):
+    df = pd.read_csv(
+        "dataset/data_splits/annotations_with_splits.csv",
+        usecols=[
+            "id",
+            "split",
+            "empty",
+            "blurry",
+            "frag",
+            "valid",
+            "larvae",
+            "overexposed",
+            "multi_insect",
+            "bad_colour_balance",
+        ],
+        dtype={
+            "id": str,
+            "split": str,
+            "empty": np.int8,
+            "blurry": np.int8,
+            "frag": np.int8,
+            "valid": np.int8,
+            "larvae": np.int8,
+            "overexposed": np.int8,
+            "multi_insect": np.int8,
+            "bad_colour_balance": np.int8,
+        },
+    )
+    df = df.set_index("id")
 
     train_data = create_empty_data()
     val_data = create_empty_data()
     test_data = create_empty_data()
     unassigned_data = create_empty_data()
 
-    with h5py.File(existing_hdf5_path, "r", libver="latest") as src:
-        group = src[source_group_name]
+    existing_pids = get_existing_pids(output_path)
 
+    # read from existing hdf5, append to new 
+    with h5py.File(existing_hdf5_path, "r", libver="latest") as src, \
+         h5py.File(output_path, "a", libver="latest") as out_file:
+        
+        group = src[source_group_name]
         processids = group["processid"].asstr()
 
         print(f"Processing group: {source_group_name}")
-        for i in range(len(processids)):
-            pid = processids[i]
-            row = annotation_map.get(pid)
+        for i, pid in enumerate(processids):
+            if pid in existing_pids:
+                continue
 
-            if row is not None:
+            if pid in df.index:
+                row = df.loc[pid]
                 split = row["split"]
-
                 empty = row["empty"]
                 blurry = row["blurry"]
                 frag = row["frag"]
@@ -92,8 +150,7 @@ def append_to_hdf5(existing_hdf5_path, output_path, source_group_name):
                 multi_insect = row["multi_insect"]
                 bad_colour_balance = row["bad_colour_balance"]
             else:
-                split = "unassigned"
-
+                split = "unassigned" # don't have annotations for
                 empty = -1
                 blurry = -1
                 frag = -1
@@ -102,7 +159,7 @@ def append_to_hdf5(existing_hdf5_path, output_path, source_group_name):
                 overexposed = -1
                 multi_insect = -1
                 bad_colour_balance = -1
-            
+
             entry = {
                 "pid": pid,
                 "img": group["image"][i],
@@ -114,21 +171,26 @@ def append_to_hdf5(existing_hdf5_path, output_path, source_group_name):
                 "larvae": larvae,
                 "overexposed": overexposed,
                 "multi_insect": multi_insect,
-                "bad_colour_balance": bad_colour_balance
+                "bad_colour_balance": bad_colour_balance,
             }
 
             if split == "train":
                 append_data(train_data, entry)
+                if len(train_data["pid"]) >= CHUNK_SIZE:
+                    append_group(out_file["train"], train_data)
             elif split == "val":
                 append_data(val_data, entry)
+                if len(val_data["pid"]) >= CHUNK_SIZE:
+                    append_group(out_file["val"], val_data)
             elif split == "test":
                 append_data(test_data, entry)
+                if len(test_data["pid"]) >= CHUNK_SIZE:
+                    append_group(out_file["test"], test_data)
             else:
                 append_data(unassigned_data, entry)
+                if len(unassigned_data["pid"]) >= CHUNK_SIZE:
+                    append_group(out_file["unassigned"], unassigned_data)
 
-    print("Appending data to HDF5 file...")
-
-    with h5py.File(output_path, "a", libver="latest") as out_file:
         append_group(out_file["train"], train_data)
         append_group(out_file["val"], val_data)
         append_group(out_file["test"], test_data)
