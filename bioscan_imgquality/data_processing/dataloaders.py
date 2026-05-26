@@ -52,6 +52,8 @@ class HDF5MultiLabelDataset(Dataset):
         with h5py.File(self.hdf5_path, "r") as f:
             masks = f[self.split]["original_images_mask"][:]
 
+        # Filter dataframe to only include valid samples
+        # Doesn't include samples with missing chunk metadata
         for pid in self.dataframe["id"].astype(str):
             idx = self.id_to_hdf5_idx[pid]
 
@@ -90,11 +92,6 @@ class HDF5MultiLabelDataset(Dataset):
         original_enc = original_enc_padded[:original_enc_length] 
         cropped_enc = cropped_enc_padded[:cropped_enc_length] 
 
-        # print("length:", original_enc_length)
-        # print("start:", original_enc[:10])
-        # print("end:", original_enc[-10:])
-        # print("all zero:", np.all(original_enc == 0))
-
         original_img = Image.open(io.BytesIO(original_enc))
         cropped_img = Image.open(io.BytesIO(cropped_enc))
         
@@ -108,7 +105,7 @@ class HDF5MultiLabelDataset(Dataset):
         
         return original_img, cropped_img, labels, pid
 
-
+# Use before HDF5 file integration --- blocked by disk space issues
 class MultiLabelDataset(Dataset):
     def __init__(self, csv_file, root_dir, transform=None):
         self.dataframe = pd.read_csv(csv_file)
@@ -237,50 +234,47 @@ def get_single_label_datasets(train_anns_csv, val_anns_csv, filtered_dir):
 
 
 # For the multilabel model which has mutually inclusive classes
-def get_multilabel_datasets(train_anns_csv, val_anns_csv, uncropped_dir=None, cropped_dir=None, hdf5_path=None):
+def get_multilabel_datasets(train_anns_csv, val_anns_csv, hdf5_path=None):
     """
-    Get multilabel datasets from either HDF5 or filesystem.
+    Get multilabel datasets from HDF5.
     
     Args:
         train_anns_csv: Path to training annotations CSV
         val_anns_csv: Path to validation annotations CSV
-        uncropped_dir: Path to uncropped images directory (for filesystem mode)
-        cropped_dir: Path to cropped images directory (for filesystem mode)
-        hdf5_path: Path to HDF5 file (for HDF5 mode)
+        hdf5_path: Path to HDF5 file
     
     Returns:
         Tuple of (train_data, val_data) datasets
     """
     train_transforms, val_transforms = get_transforms()
 
-    if hdf5_path is not None:
-        # Use HDF5-based loading
-        train_data = HDF5MultiLabelDataset(
-            csv_file=train_anns_csv,
-            hdf5_path=hdf5_path,
-            split="train",
-            transform=train_transforms,
-        )
+    # Use HDF5-based loading
+    train_data = HDF5MultiLabelDataset(
+        csv_file=train_anns_csv,
+        hdf5_path=hdf5_path,
+        split="train",
+        transform=train_transforms,
+    )
 
-        val_data = HDF5MultiLabelDataset(
-            csv_file=val_anns_csv,
-            hdf5_path=hdf5_path,
-            split="val",
-            transform=val_transforms,
-        )
-    else:
-        # Use filesystem-based loading (original method) --- may get blocked by disk space issues
-        train_data = MultiLabelDataset(
-            csv_file=train_anns_csv,
-            root_dir=None,
-            transform=train_transforms,
-        )
+    val_data = HDF5MultiLabelDataset(
+        csv_file=val_anns_csv,
+        hdf5_path=hdf5_path,
+        split="val",
+        transform=val_transforms,
+    )
+        
+    # Filesystem-based loading (original method)
+    # train_data = MultiLabelDataset(
+    #     csv_file=train_anns_csv,
+    #     root_dir=None,
+    #     transform=train_transforms,
+    # )
 
-        val_data = MultiLabelDataset(
-            csv_file=val_anns_csv,
-            root_dir=None,
-            transform=val_transforms,
-        )
+    # val_data = MultiLabelDataset(
+    #     csv_file=val_anns_csv,
+    #     root_dir=None,
+    #     transform=val_transforms,
+    # )
 
     return train_data, val_data
 

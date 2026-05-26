@@ -24,3 +24,11 @@ The following datasets are binary labels with unlabeled (-1) support for each sa
 - `overexposed`: stores exposure quality annotations
 - `multi_insect`: stores presence of multiple insects
 - `bad_colour_balance`: stores color balance quality annotations
+
+We stored images by converting the images into byte-encoded data with padding and record the lengths of each encoded image. This allows us to store the images in an HDF5 file. The encoded images are stored in the original_images or cropped_images dataset, while the lengths of the images are recorded in original_images_mask or cropped_images_mask respectively. To read them, you can reference:
+```shell
+original_image_enc_padded = hdf5_split_group["original_images"][idx].astype(np.uint8)
+enc_length = hdf5_split_group["original_images_mask"][idx]
+original_image_enc = original_image_enc_padded[:enc_length]
+curr_image = Image.open(io.BytesIO(original_image_enc))
+```

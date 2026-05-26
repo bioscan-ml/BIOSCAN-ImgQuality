@@ -32,8 +32,11 @@ def main():
     cfg = open_config(config_path)
 
     # Define image directories
-    uncropped_dir = cfg["global_paths"]["bioscan_5m_imgs"]
-    cropped_dir = cfg["global_paths"]["cropped_bioscan_5m_imgs"]
+    # uncropped_dir = cfg["global_paths"]["bioscan_5m_imgs"]
+    # cropped_dir = cfg["global_paths"]["cropped_bioscan_5m_imgs"]
+
+    # HDF5 path
+    hdf5_path = cfg["global_paths"]["hdf5_path"]
 
     output_dir = cfg["global_paths"]["dst_dir"]
 
@@ -66,10 +69,16 @@ def main():
         train_df, val_df, test_df, train_anns_pth, val_anns_pth, test_anns_pth
     )
 
-    # get the datasets
+    # get the dataset
+    print(f"Loading data from HDF5: {hdf5_path}")
     train_data, val_data = get_multilabel_datasets(
-        train_anns_pth, val_anns_pth, uncropped_dir, cropped_dir
+        train_anns_pth, val_anns_pth, hdf5_path=hdf5_path
     )
+
+    # print("Loading data from filesystem")
+    # train_data, val_data = get_multilabel_datasets(
+    #     train_anns_pth, val_anns_pth, uncropped_dir, cropped_dir
+    # )
 
     # Call the function to get the data loaders
     train_loader, val_loader = get_data_loaders(train_data, val_data, batch_size)

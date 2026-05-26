@@ -81,11 +81,11 @@ unzip dataset/sample_imgs.zip && rm dataset/sample_imgs.zip
 unzip dataset/training_data.zip && rm dataset/training_data.zip
 
 # Download BIOSCAN-5M Cropped
-cd dataset
-wget https://huggingface.co/datasets/bioscan-ml/BIOSCAN-5M/resolve/main/BIOSCAN_5M_cropped_256.zip
+# cd dataset
+# wget https://huggingface.co/datasets/bioscan-ml/BIOSCAN-5M/resolve/main/BIOSCAN_5M_cropped_256.zip
 
-# Download BIOSCAN-5M Original
-wget https://huggingface.co/datasets/bioscan-ml/BIOSCAN-5M/resolve/main/BIOSCAN_5M_original_256.zip
+# # Download BIOSCAN-5M Original
+# wget https://huggingface.co/datasets/bioscan-ml/BIOSCAN-5M/resolve/main/BIOSCAN_5M_original_256.zip
 ```
 
 
