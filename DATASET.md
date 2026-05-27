@@ -15,6 +15,7 @@ Each group contains several datasets:
 - `original_images_mask`: stores the length of each uncropped original image byte array.
 - `cropped_images`: stores the cropped image data as byte arrays.
 - `cropped_images_mask`: stores the length of each cropped image byte array.
+
 The following datasets are binary labels with unlabeled (-1) support for each sample:
 - `empty`: store empty annotations
 - `blurry`: stores blur quality annotations
@@ -25,7 +26,7 @@ The following datasets are binary labels with unlabeled (-1) support for each sa
 - `multi_insect`: stores presence of multiple insects
 - `bad_colour_balance`: stores color balance quality annotations
 
-We stored images by converting the images into byte-encoded data with padding and record the lengths of each encoded image. This allows us to store the images in an HDF5 file. The encoded images are stored in the original_images or cropped_images dataset, while the lengths of the images are recorded in original_images_mask or cropped_images_mask respectively. To read them, you can reference:
+We stored images by converting the images into byte-encoded data with padding and record the lengths of each encoded image. This allows us to store the images in an HDF5 file. The encoded images are stored in the `original_images` or `cropped_images` datasets, while the lengths of the images are recorded in `original_images_mask` or `cropped_images_mask` respectively. To read them, you can reference:
 ```shell
 original_image_enc_padded = hdf5_split_group["original_images"][idx].astype(np.uint8)
 enc_length = hdf5_split_group["original_images_mask"][idx]
