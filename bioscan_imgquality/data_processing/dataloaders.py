@@ -30,10 +30,8 @@ class HDF5MultiLabelDataset(Dataset):
         self.split = split
         self.transform = transform
         
-        # Load annotation CSV
         self.dataframe = pd.read_csv(csv_file)
         
-        # Get label columns from config
         config_path = "config.yaml"
         cfg = open_config(config_path)
         self.label_columns = [c for c in self.dataframe.columns if c in cfg["global_classes"]["classes"]]
@@ -52,8 +50,8 @@ class HDF5MultiLabelDataset(Dataset):
         with h5py.File(self.hdf5_path, "r") as f:
             masks = f[self.split]["original_images_mask"][:]
 
-        # Filter dataframe to only include valid samples
-        # Doesn't include samples with missing chunk metadata
+        # Don't include empty/missing samples as a result missing chunk metadata
+        # TO DO: investigate and remove
         for pid in self.dataframe["id"].astype(str):
             idx = self.id_to_hdf5_idx[pid]
 
@@ -63,8 +61,6 @@ class HDF5MultiLabelDataset(Dataset):
         self.dataframe = self.dataframe[
             self.dataframe["id"].astype(str).isin(valid_pids)
         ].reset_index(drop=True)
-
-        # self.dataframe = self.dataframe.reset_index(drop=True)
         
         print(f"Loaded {len(self.dataframe)} samples from HDF5 split '{split}'")
     
@@ -75,7 +71,6 @@ class HDF5MultiLabelDataset(Dataset):
         row = self.dataframe.iloc[idx]
         pid = str(row["id"])
         
-        # Get index in HDF5 file
         hdf5_idx = int(self.id_to_hdf5_idx[pid])
         
         # Load images from HDF5
@@ -105,7 +100,7 @@ class HDF5MultiLabelDataset(Dataset):
         
         return original_img, cropped_img, labels, pid
 
-# Use before HDF5 file integration --- blocked by disk space issues
+# Used before HDF5 file integration --- blocked by disk space issues
 class MultiLabelDataset(Dataset):
     def __init__(self, csv_file, root_dir, transform=None):
         self.dataframe = pd.read_csv(csv_file)
