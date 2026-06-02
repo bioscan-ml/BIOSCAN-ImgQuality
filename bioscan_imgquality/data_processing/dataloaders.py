@@ -1,17 +1,106 @@
 import os
 import pickle
+import h5py
 import torch
 from torchvision import transforms
 from torch.utils.data import Dataset
 from PIL import Image
+import numpy as np
 import pandas as pd
+import io
 
 from bioscan_imgquality.models.train_helper_functions import open_config
 
 config_path = "config.yaml"
 cfg = open_config(config_path)
 
+class HDF5MultiLabelDataset(Dataset):
+    """Load multilabel data directly from HDF5 file."""
+    
+    def __init__(self, csv_file, hdf5_path, split, transform=None):
+        """
+        Args:
+            csv_file: Path to CSV with annotations
+            hdf5_path: Path to HDF5 file containing images
+            split: Dataset split ('train', 'val', 'test', 'unassigned')
+            transform: Optional image transformations
+        """
+        self.csv_file = csv_file
+        self.hdf5_path = hdf5_path
+        self.split = split
+        self.transform = transform
+        
+        self.dataframe = pd.read_csv(csv_file)
+        
+        config_path = "config.yaml"
+        cfg = open_config(config_path)
+        self.label_columns = [c for c in self.dataframe.columns if c in cfg["global_classes"]["classes"]]
+        
+        # Create mapping from processid to index in HDF5
+        with h5py.File(self.hdf5_path, "r") as f:
+            self.hdf5_pids = f[self.split]["processid"].asstr()[:]
+        
+        # Map CSV ids to HDF5 indices
+        self.id_to_hdf5_idx = {pid: idx for idx, pid in enumerate(self.hdf5_pids)}
+        
+        # Filter dataframe to only include samples in HDF5
+        self.dataframe = self.dataframe[self.dataframe["id"].astype(str).isin(self.id_to_hdf5_idx.keys())]
+        valid_pids = []
 
+        with h5py.File(self.hdf5_path, "r") as f:
+            masks = f[self.split]["original_images_mask"][:]
+
+        # Don't include empty/missing samples as a result missing chunk metadata
+        # TO DO: investigate and remove
+        for pid in self.dataframe["id"].astype(str):
+            idx = self.id_to_hdf5_idx[pid]
+
+            if masks[idx] > 0:
+                valid_pids.append(pid)
+
+        self.dataframe = self.dataframe[
+            self.dataframe["id"].astype(str).isin(valid_pids)
+        ].reset_index(drop=True)
+        
+        print(f"Loaded {len(self.dataframe)} samples from HDF5 split '{split}'")
+    
+    def __len__(self):
+        return len(self.dataframe)
+    
+    def __getitem__(self, idx):
+        row = self.dataframe.iloc[idx]
+        pid = str(row["id"])
+        
+        hdf5_idx = int(self.id_to_hdf5_idx[pid])
+        
+        # Load images from HDF5
+        with h5py.File(self.hdf5_path, "r") as f:
+            
+            split_group = f[self.split]
+            
+            # Read the encoded images
+            original_enc_padded = split_group["original_images"][hdf5_idx].astype(np.uint8)
+            original_enc_length = split_group["original_images_mask"][hdf5_idx]
+            cropped_enc_padded = split_group["cropped_images"][hdf5_idx].astype(np.uint8) 
+            cropped_enc_length = split_group["cropped_images_mask"][hdf5_idx]
+
+        original_enc = original_enc_padded[:original_enc_length] 
+        cropped_enc = cropped_enc_padded[:cropped_enc_length] 
+
+        original_img = Image.open(io.BytesIO(original_enc))
+        cropped_img = Image.open(io.BytesIO(cropped_enc))
+        
+        # Apply transforms
+        if self.transform:
+            original_img = self.transform(original_img)
+            cropped_img = self.transform(cropped_img)
+        
+        # Get labels
+        labels = torch.tensor(row[self.label_columns].values.astype("float32"))
+        
+        return original_img, cropped_img, labels, pid
+
+# Used before HDF5 file integration --- blocked by disk space issues
 class MultiLabelDataset(Dataset):
     def __init__(self, csv_file, root_dir, transform=None):
         self.dataframe = pd.read_csv(csv_file)
@@ -140,23 +229,49 @@ def get_single_label_datasets(train_anns_csv, val_anns_csv, filtered_dir):
 
 
 # For the multilabel model which has mutually inclusive classes
-def get_multilabel_datasets(train_anns_csv, val_anns_csv, uncropped_dir, cropped_dir):
+def get_multilabel_datasets(train_anns_csv, val_anns_csv, hdf5_path=None):
+    """
+    Get multilabel datasets from HDF5.
+    
+    Args:
+        train_anns_csv: Path to training annotations CSV
+        val_anns_csv: Path to validation annotations CSV
+        hdf5_path: Path to HDF5 file
+    
+    Returns:
+        Tuple of (train_data, val_data) datasets
+    """
     train_transforms, val_transforms = get_transforms()
 
-    train_data = MultiLabelDataset(
+    # Use HDF5-based loading
+    train_data = HDF5MultiLabelDataset(
         csv_file=train_anns_csv,
-        root_dir = None,
+        hdf5_path=hdf5_path,
+        split="train",
         transform=train_transforms,
     )
 
-    val_data = MultiLabelDataset(
+    val_data = HDF5MultiLabelDataset(
         csv_file=val_anns_csv,
-        root_dir = None,
+        hdf5_path=hdf5_path,
+        split="val",
         transform=val_transforms,
     )
+        
+    # Filesystem-based loading (original method)
+    # train_data = MultiLabelDataset(
+    #     csv_file=train_anns_csv,
+    #     root_dir=None,
+    #     transform=train_transforms,
+    # )
+
+    # val_data = MultiLabelDataset(
+    #     csv_file=val_anns_csv,
+    #     root_dir=None,
+    #     transform=val_transforms,
+    # )
 
     return train_data, val_data
-
 
 def get_data_loaders(train_data, val_data, batch_size):
     # Create data loaders
