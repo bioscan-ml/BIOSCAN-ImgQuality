@@ -92,7 +92,7 @@ huggingface-cli download bioscan-ml/imgquality --repo-type dataset --include "ch
 ## 4. Get image quality
 Upon pasting the path to your input images, the categorized output will be stored in *classified_output*
 ```shell
-python -m scripts.get_img_quality.py --input ~/path/to/input/images --output classified_output
+python -m scripts.get_img_quality --input ~/path/to/input/images --output classified_output
 ```
 ## 5. Additional Details: understanding performance
 ### Model training
