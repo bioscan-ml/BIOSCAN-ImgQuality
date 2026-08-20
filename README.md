@@ -80,7 +80,7 @@ huggingface-cli download bioscan-ml/imgquality --repo-type dataset --include "da
 unzip dataset/sample_imgs.zip && rm dataset/sample_imgs.zip
 unzip dataset/training_data.zip && rm dataset/training_data.zip
 ```
-The BIOSCAN-5M data is stored in HDF5 format - see the [file documentation](DATASET.md) for more information.
+The data is stored in HDF5 format - see the [file documentation](DATASET.md) for more information.
 
 ## 3. Download checkpoints
 Download checkpoints for multiclass and binary classification.
@@ -90,11 +90,26 @@ huggingface-cli download bioscan-ml/imgquality --repo-type dataset --include "ch
 ```
 
 ## 4. Get image quality
+Get model predictions for a set of input images.
+
+The input images must be stored in a flat HDF5 hierarichal format with the following structure:
+- `processid`: stores the unique processs IDs for each sample.
+- `original_images`: stores the uncropped original image data as byte arrays.
+- `original_images_mask`: stores the length of each uncropped original image byte array.
+- `cropped_images`: stores the cropped image data as byte arrays.
+- `cropped_images_mask`: stores the length of each cropped image byte array.
+
+See the [file documentation](DATASET.md) for more information.
+
 Upon pasting the path to your input images, the categorized output will be stored in *classified_output*
 ```shell
-python -m scripts.get_img_quality.py --input ~/path/to/input/images --output classified_output
+python -m scripts.get_img_quality --hdf5 /path/to/hdf5/input --output classified_output
 ```
-## 5. Additional Details: understanding performance
+Optionally, include the split to get predictions for a particular Img-Quality split (train, val, or test):
+```shell
+python -m scripts.get_img_quality --hdf5 /path/to/hdf5/input --split split --output classified_output
+```
+
 ### Model training
 
 #### Training with wandb ENABLED
