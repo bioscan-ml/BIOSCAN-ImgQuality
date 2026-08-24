@@ -103,7 +103,7 @@ if __name__ == "__main__":
     dropout = cfg["multilabel"]["dropout"]
     classes = cfg["global_classes"]["classes"]
 
-    # Assumes current model checkpoint is saved at dataset/checkpoints/best_multilabel_checkpoint.pth
+    # Assumes current model checkpoint is saved at checkpoints/best_multilabel_checkpoint.pth
     ckpt_path_curr = cfg["multilabel"]["ckpt_path"]
 
     parser = argparse.ArgumentParser()

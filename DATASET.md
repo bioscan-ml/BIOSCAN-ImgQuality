@@ -1,14 +1,15 @@
 # Data Structure in HDF5 Format
 The BIOSCAN-5M data is stored in HDF5 format with the following structure.
 
-## Group Structure
+## Training/Eval Data
+
+### Group Structure
 Each group represents a data split organized as follows:
 - `train`: contains all data that are used for training.
 - `val`: contains all data that are used in validation.
 - `test`: contains all data that are used for testing.
-- `unassigned`: contains all data that have not yet been assigned to a split, i.e., data that we do not yet have annotations for.
 
-## Dataset Structure
+### Dataset Structure
 Each group contains several datasets:
 - `processid`: stores the unique processs IDs for each sample.
 - `original_images`: stores the uncropped original image data as byte arrays.
@@ -33,7 +34,7 @@ The following datasets are binary labels with unlabeled (-1) support for each sa
 
 
 ## Inference Data
-A complete HDF5 for BIOSCAN-5M is provided to simplify the inference and annotation extension / iteration process. The data is stored with the following structure.
+A single flat HDF5 covering all of BIOSCAN-5M is provided to simplify the inference and iterative annotation process. Structure:
 
 - `processid`: stores the unique processs IDs for each sample.
 - `original_images`: stores the uncropped original image data as byte arrays.
@@ -41,8 +42,6 @@ A complete HDF5 for BIOSCAN-5M is provided to simplify the inference and annotat
 - `cropped_images`: stores the cropped image data as byte arrays.
 - `cropped_images_mask`: stores the length of each cropped image byte array.
 - `split`: stores the Img-Quality model split for each sample (train, val, test, or unassigned).
-
-The following datasets are stored to simplify model retrieval for the interface tool database.
 - `bioscan5m_split`: stores the original BIOSCAN-5M split for each sample.
 - `bioscan5m_chunk`: stores the original BIOSCAN-5M chunk for each sample.
 

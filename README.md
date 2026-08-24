@@ -9,7 +9,18 @@ Reliable data is crucial for effective machine learning in the BIOSCAN project. 
 
 The BIOSCAN Image Filtering tool, explores pipelined, binary, and multi-class classification methods, enhancing insect dataset quality by identifying, categorizing, and separating valid and invalid insect images as well as further distinguishing between invalid subcategories. 
 
-Invalid images are divided into three subcategories: Empty - images with no detected insect,  Fragmented - images where most of the insect is cut off or only a small part is visible, and Blurry - images that are unclear or lack sharpness. Valid images are those that do not fall into any of the invalid categories, featuring a clearly visible, whole, or nearly whole insect within a defined boundary.
+Invalid images are divided into 9 subcategories: 
+- Empty: images with no detected insect
+- Body part: images that contain only a fragment of an insect  
+- Fragmented: images where most of the insect is cut off or only a small part is visible
+- Multi-insect: images where multiple insects are present
+- Blurry: images that are unclear or lack sharpness
+- Overexposed: images that are overexposed (e.g. too bright)
+- Bad colour balance: images with color balance issues
+- Bad lighting: images with poor lighting (e.g. too dark)
+- Corrupted: images with corrupt data
+
+Acceptable images are divided into 4 subcategories: Larvae- images of larvae, Plant- images of plants, Crop fail- images that have been cropped incorrectly, and Valid- images are those that do not fall into any of the invalid categories, featuring a clearly visible, complete (or nearly complete) insect within a defined boundary.
 
 The ResNet-18 CNN is used for object,blur,and fragmentation detection. It's proven robustness guarantees precise classification of an object's presence, blurriness, and fragmentation to filter for high-quality images.
 <br><br>
@@ -105,7 +116,7 @@ Upon pasting the path to your input images, the categorized output will be store
 ```shell
 python -m scripts.get_img_quality --hdf5 /path/to/hdf5/input --output classified_output
 ```
-Optionally, include the split to get predictions for a particular Img-Quality split (train, val, or test):
+Optionally, get predictions for a particular Img-Quality split (train, val, or test):
 ```shell
 python -m scripts.get_img_quality --hdf5 /path/to/hdf5/input --split split --output classified_output
 ```
@@ -127,13 +138,19 @@ python -m scripts.get_img_quality --hdf5 /path/to/hdf5/input --split split --out
     python -m scripts.multilabel --use_wandb True
     ```
 
-
 #### Training with wandb DISABLED
 *Exclude the wandb tag, for example:*
 ```
 python -m scripts.multilabel
 ```
 
+### Evaluation
 
+Upon pasting the path to a previous model's checkpoint and the test set to score, the evaluation results can be printed with:
+```shell
+python -m scripts.test_evalutation --prev_checkpoint /path/to/previous/model/checkpoint --test_set /path/to/test/set/csv
+```
+
+This assumes the current model's checkpoint is saved as checkpoints/best_multilabel_checkpoint.pth.
 
 </div>
