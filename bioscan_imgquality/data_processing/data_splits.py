@@ -4,9 +4,11 @@ import pandas as pd
 from sklearn.model_selection import train_test_split
 
 from bioscan_imgquality.models.train_helper_functions import open_config
+from bioscan_imgquality.data_processing.split_to_hdf5 import update_hdf5_with_new_split
 
 
-def get_global_split(val_test_ratio, test_ratio, img_anns, output_dir, seed=42):
+def get_global_split(val_test_ratio, test_ratio, img_anns, output_dir, seed=42,
+                      metadata_source="release", update_hdf5=True):
     random.seed(seed)
     os.makedirs(output_dir, exist_ok=True)
 
@@ -44,6 +46,11 @@ def get_global_split(val_test_ratio, test_ratio, img_anns, output_dir, seed=42):
             # Save updated CSV
             updated_df.to_csv(split_csv, index=False)
             print(f"Updated annotations_with_splits.csv with {len(new_imgs)} new images")
+
+            # Add newly-split samples into the HDF5 (path/labels come from config.yaml)
+            if update_hdf5:
+                new_split_df = pd.concat([train_df, val_df, test_df], ignore_index=True)
+                update_hdf5_with_new_split(new_split_df, metadata_source=metadata_source)
 
         else:
             print("No new images found. Using existing split CSV.")
