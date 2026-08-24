@@ -87,23 +87,14 @@ conda activate bioscan_imgquality
 
 # Download dataset
 huggingface-cli download bioscan-ml/imgquality --repo-type dataset --include "dataset/*" --local-dir .
-
-unzip dataset/sample_imgs.zip && rm dataset/sample_imgs.zip
-unzip dataset/training_data.zip && rm dataset/training_data.zip
 ```
 The data is stored in HDF5 format - see the [file documentation](DATASET.md) for more information.
 
-## 3. Download checkpoints
-Download checkpoints for multiclass and binary classification.
-
-```shell
-huggingface-cli download bioscan-ml/imgquality --repo-type dataset --include "checkpoints/*" --local-dir .
-```
 
 ## 4. Get image quality
-Get model predictions for a set of input images.
+Get model predictions for a set of input images stored in HDF5 format.
 
-The input images must be stored in a flat HDF5 hierarichal format with the following structure:
+The input images must be stored in a flat HDF5 hierarichal format with at least the following datasets:
 - `processid`: stores the unique processs IDs for each sample.
 - `original_images`: stores the uncropped original image data as byte arrays.
 - `original_images_mask`: stores the length of each uncropped original image byte array.
@@ -112,7 +103,7 @@ The input images must be stored in a flat HDF5 hierarichal format with the follo
 
 See the [file documentation](DATASET.md) for more information.
 
-Upon pasting the path to your input images, the categorized output will be stored in *classified_output*
+Upon pasting the path to your input file, the categorized output (image_probabilities.csv) will be stored in *classified_output*
 ```shell
 python -m scripts.get_img_quality --hdf5 /path/to/hdf5/input --output classified_output
 ```

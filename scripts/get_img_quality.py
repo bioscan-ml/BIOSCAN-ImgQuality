@@ -65,7 +65,7 @@ if __name__ == "__main__":
     output_dir = os.path.expanduser(args.output)
     os.makedirs(output_dir, exist_ok=True)
 
-    inference_csv = os.path.join(output_dir, "image_probabilities_test.csv")
+    inference_csv = os.path.join(output_dir, "image_probabilities.csv")
     if os.path.exists(inference_csv):
             os.remove(inference_csv)
 
