@@ -94,7 +94,7 @@ The data is stored in HDF5 format - see the [file documentation](DATASET.md) for
 ## 4. Get image quality
 Get model predictions for a set of input images stored in HDF5 format.
 
-The input images must be stored in a flat HDF5 hierarichal format with at least the following datasets:
+The input images must be stored in a flat HDF5 format with at least the following datasets:
 - `processid`: stores the unique processs IDs for each sample.
 - `original_images`: stores the uncropped original image data as byte arrays.
 - `original_images_mask`: stores the length of each uncropped original image byte array.
