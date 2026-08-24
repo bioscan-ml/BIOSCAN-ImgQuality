@@ -148,7 +148,7 @@ python -m scripts.multilabel
 
 Upon pasting the path to a previous model's checkpoint and the test set to score, the evaluation results can be printed with:
 ```shell
-python -m scripts.test_evalutation --prev_checkpoint /path/to/previous/model/checkpoint --test_set /path/to/test/set/csv
+python -m scripts.test_evaluation --prev_checkpoint /path/to/previous/model/checkpoint --test_set /path/to/test/set
 ```
 
 This assumes the current model's checkpoint is saved as checkpoints/best_multilabel_checkpoint.pth.
