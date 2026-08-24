@@ -128,6 +128,7 @@ Register/Login for a [free wandb account](https://wandb.ai/site)<br>
   python -m scripts.multilabel --use_wandb True
   # wandb disabled
   python -m scripts.multilabel
+  ```
 
 ## Evaluation
 
