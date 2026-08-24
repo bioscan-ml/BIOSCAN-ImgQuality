@@ -91,7 +91,7 @@ huggingface-cli download bioscan-ml/imgquality --repo-type dataset --include "da
 The data is stored in HDF5 format - see the [file documentation](DATASET.md) for more information.
 
 
-## 4. Get image quality
+## 3. Get image quality
 Get model predictions for a set of input images stored in HDF5 format.
 
 The input images must be stored in a flat HDF5 format with at least the following datasets:
@@ -112,7 +112,7 @@ Optionally, get predictions for a particular Img-Quality split (train, val, or t
 python -m scripts.get_img_quality --hdf5 /path/to/hdf5/input --split split --output classified_output
 ```
 
-### Model training
+# Model training
 
 **Activate wandb**<br>
 Register/Login for a [free wandb account](https://wandb.ai/site)<br>
@@ -124,15 +124,13 @@ Register/Login for a [free wandb account](https://wandb.ai/site)<br>
 
 **Multilabel model training:**
   ```
+  # wandb enabled
   python -m scripts.multilabel --use_wandb True
-
-  ```
-Exclude the wandb tag to disable wandb, for example:
-  ```
+  # wandb disabled
   python -m scripts.multilabel
-  ```
 
-### Evaluation
+## Evaluation
+
 Evaluate a model on a test set and compare performance with a previously trained model.
 
 Upon pasting the path to a previous model's checkpoint and the test set to score, the evaluation results will be printed with:
