@@ -19,7 +19,7 @@ global_paths:
   cropped_bioscan_5m_imgs: "dataset/BIOSCAN_5M_cropped_256/bioscan5m/images/cropped_256"
   training_imgs: "dataset/training_data/"
   
-  hdf5_path: "/project/3dlg-hcvc/bioscan_img_quality/IMQ_annotations_with_splits.hdf5" # full annotated dataset, grouped by split
+  hdf5_path: "/project/3dlg-hcvc/bioscan_img_quality/IMQ_annotations_with_splits.hdf5" # annotated dataset, grouped by split
   bioscan5m_hdf5_path: "/project/3dlg-hcvc/bioscan_img_quality/BIOSCAN_5M.hdf5" # full bioscan5m, flat
 
   max_img_bytes: 24273

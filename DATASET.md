@@ -1,5 +1,5 @@
 # Data Structure in HDF5 Format
-The BIOSCAN-5M data is stored in HDF5 format with the following structure.
+The BIOSCAN-5M data is stored in HDF5 format with the following structures. Paths to these files can be found in [config.yaml](config.yaml).
 
 ## Training/Eval Data
 
