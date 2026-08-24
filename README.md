@@ -114,30 +114,28 @@ python -m scripts.get_img_quality --hdf5 /path/to/hdf5/input --split split --out
 
 ### Model training
 
-#### Training with wandb ENABLED
+**Activate wandb**<br>
+Register/Login for a [free wandb account](https://wandb.ai/site)<br>
+*This enables tracking of training and evaluation metrics over time.*
+  ```shell
+  wandb login
+  # Paste your wandb API key
+  ```
 
-  - **5.1) Activate wandb**<br>
-  **Register/Login** for a [free wandb account](https://wandb.ai/site)<br>
-  *This enables tracking of training and evaluation metrics over time.*
-    ```shell
-    wandb login
-    # Paste your wandb API key
-    ```
+**Multilabel model training:**
+  ```
+  python -m scripts.multilabel --use_wandb True
 
-    *Multilabel model training:*
-    ```
-    python -m scripts.multilabel --use_wandb True
-    ```
-
-#### Training with wandb DISABLED
-*Exclude the wandb tag, for example:*
-```
-python -m scripts.multilabel
-```
+  ```
+Exclude the wandb tag to disable wandb, for example:
+  ```
+  python -m scripts.multilabel
+  ```
 
 ### Evaluation
+Evaluate a model on a test set and compare performance with a previously trained model.
 
-Upon pasting the path to a previous model's checkpoint and the test set to score, the evaluation results can be printed with:
+Upon pasting the path to a previous model's checkpoint and the test set to score, the evaluation results will be printed with:
 ```shell
 python -m scripts.test_evaluation --prev_checkpoint /path/to/previous/model/checkpoint --test_set /path/to/test/set
 ```
