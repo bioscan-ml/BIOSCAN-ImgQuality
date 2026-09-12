@@ -1,6 +1,5 @@
 import argparse
 import os
-import shutil
 from bioscan_imgquality.models.multilabel_main_train_eval import main_train_eval
 from bioscan_imgquality.data_processing.dataloaders import (
     get_data_loaders,
@@ -35,15 +34,12 @@ def main():
     # uncropped_dir = cfg["global_paths"]["bioscan_5m_imgs"]
     # cropped_dir = cfg["global_paths"]["cropped_bioscan_5m_imgs"]
 
-    # HDF5 path
     hdf5_path = cfg["global_paths"]["hdf5_path"]
-
     output_dir = cfg["global_paths"]["dst_dir"]
-
     training_results = cfg["global_paths"]["training_results"]
 
     # Define annotation directories
-    img_anns = cfg["sample_classes"]["sample_anns"]
+    img_anns = cfg["sample_classes"]["total_anns"]
     train_anns_pth = cfg["global_paths"]["train_anns_pth"]
     val_anns_pth = cfg["global_paths"]["val_anns_pth"]
     test_anns_pth = cfg["global_paths"]["test_anns_pth"]

@@ -1,5 +1,6 @@
 global_paths:
   dst_dir: "dataset/data_splits/"
+  splits: ["train", "val", "test"]
 
   train_dir: "dataset/data_splits/train"
   val_dir: "dataset/data_splits/val"
@@ -13,12 +14,15 @@ global_paths:
   val_anns_pth: "dataset/data_splits/val_annotations"
   test_anns_pth: "dataset/data_splits/test_annotations"
 
-  bioscan_5m_imgs: "dataset/BIOSCAN_5M_original_256/bioscan5m/images/original_256"
+  bioscan_5m_imgs: "/datasets/internal/bioscan/bioscan5M/packaging/BIOSCAN_5M/released/bioscan5m/images"
   bioscan_5m_metadata: "dataset/metadata/BIOSCAN_5M_Insect_Dataset_metadata.csv"
   cropped_bioscan_5m_imgs: "dataset/BIOSCAN_5M_cropped_256/bioscan5m/images/cropped_256"
   training_imgs: "dataset/training_data/"
   
-  hdf5_path: "/project/3dlg-hcvc/bioscan_img_quality/BIOSCAN_5M.hdf5"
+  hdf5_path: "/project/3dlg-hcvc/bioscan_img_quality/IMQ_annotations_with_splits.hdf5" # annotated dataset, grouped by split
+  bioscan5m_hdf5_path: "/project/3dlg-hcvc/bioscan_img_quality/BIOSCAN_5M.hdf5" # full bioscan5m, flat
+
+  max_img_bytes: 24273
 
 sample_classes:
   sample_data: "dataset/sample_imgs/"
@@ -33,7 +37,10 @@ sample_classes:
 
   sample_anns: "dataset/metadata/sample_anns.csv"
   sample_imgs_json_pth: "dataset/metadata/sample_imgs.json"
-  git_reported_imgs_arr: ["CRCBC7827-23", "CRCEA8988-21", "CRBLC51787-22", "CRBOE32037-23", "CRTRA5197-22", "GMTXX13099-23", "GMMOZ11014-23", "GMCEC19390-21"]
+
+  total_anns: "dataset/metadata/total_anns.csv"
+
+  git_reported_imgs_arr: ["CRCBC7827-23", "CRCEA8988-21", "CRBLC51787-22", "CRBOE32037-23", "CRTRA5197-22", "GMTXX13099-23", "GMMOZ11014-23", "GMCEC19390-21"] # ?
 
 
 verified_imgs:
@@ -46,8 +53,8 @@ failed_crop_subset:
   failed_crop_binary_anns: "dataset/metadata/failed_crop_binary_anns.csv"
   
 global_classes:
-  classes: ["empty", "blurry", "frag", "valid","larvae","overexposed", "multi_insect","bad_colour_balance"]
-  class_label_map: {"empty":0, "blurry":1, "frag":2, "valid":3,"larvae":4,"overexposed":5, "multi_insect":6,"bad_colour_balance":7}
+  classes: ["empty", "blurry", "frag", "valid","larvae","overexposed", "multi_insect","bad_colour_balance", "plant", "corrupted", "crop_fail", "bad_lighting", "body_part"]
+  class_label_map: {"empty":0, "blurry":1, "frag":2, "valid":3,"larvae":4,"overexposed":5, "multi_insect":6,"bad_colour_balance":7,"plant":8,"corrupted":9,"crop_fail":10,"bad_lighting":11,"body_part":12}
 
 global_finetuning_settings:
   batch_size: 64

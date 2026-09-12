@@ -9,7 +9,18 @@ Reliable data is crucial for effective machine learning in the BIOSCAN project. 
 
 The BIOSCAN Image Filtering tool, explores pipelined, binary, and multi-class classification methods, enhancing insect dataset quality by identifying, categorizing, and separating valid and invalid insect images as well as further distinguishing between invalid subcategories. 
 
-Invalid images are divided into three subcategories: Empty - images with no detected insect,  Fragmented - images where most of the insect is cut off or only a small part is visible, and Blurry - images that are unclear or lack sharpness. Valid images are those that do not fall into any of the invalid categories, featuring a clearly visible, whole, or nearly whole insect within a defined boundary.
+Invalid images are divided into 9 subcategories: 
+- Empty: images with no detected insect
+- Body part: images that contain only a fragment of an insect  
+- Fragmented: images where most of the insect is cut off or only a small part is visible
+- Multi-insect: images where multiple insects are present
+- Blurry: images that are unclear or lack sharpness
+- Overexposed: images that are overexposed (e.g. too bright)
+- Bad colour balance: images with color balance issues
+- Bad lighting: images with poor lighting (e.g. too dark)
+- Corrupted: images with corrupt data
+
+Acceptable images are divided into 4 subcategories: Larvae- images of larvae, Plant- images of plants, Crop fail- images that have been cropped incorrectly, and Valid- images are those that do not fall into any of the invalid categories, featuring a clearly visible, complete (or nearly complete) insect within a defined boundary.
 
 The ResNet-18 CNN is used for object,blur,and fragmentation detection. It's proven robustness guarantees precise classification of an object's presence, blurriness, and fragmentation to filter for high-quality images.
 <br><br>
@@ -76,49 +87,58 @@ conda activate bioscan_imgquality
 
 # Download dataset
 huggingface-cli download bioscan-ml/imgquality --repo-type dataset --include "dataset/*" --local-dir .
-
-unzip dataset/sample_imgs.zip && rm dataset/sample_imgs.zip
-unzip dataset/training_data.zip && rm dataset/training_data.zip
 ```
-The BIOSCAN-5M data is stored in HDF5 format - see the [file documentation](DATASET.md) for more information.
+The data is stored in HDF5 format - see the [file documentation](DATASET.md) for more information.
 
-## 3. Download checkpoints
-Download checkpoints for multiclass and binary classification.
 
+## 3. Get image quality
+Get model predictions for a set of input images stored in HDF5 format.
+
+The input images must be stored in a flat HDF5 format with at least the following datasets:
+- `processid`: stores the unique processs IDs for each sample.
+- `original_images`: stores the uncropped original image data as byte arrays.
+- `original_images_mask`: stores the length of each uncropped original image byte array.
+- `cropped_images`: stores the cropped image data as byte arrays.
+- `cropped_images_mask`: stores the length of each cropped image byte array.
+
+See the [file documentation](DATASET.md) for more information.
+
+Upon pasting the path to your input file, the categorized output (image_probabilities.csv) will be stored in *classified_output*
 ```shell
-huggingface-cli download bioscan-ml/imgquality --repo-type dataset --include "checkpoints/*" --local-dir .
+python -m scripts.get_img_quality --hdf5 /path/to/hdf5/input --output classified_output
 ```
-
-## 4. Get image quality
-Upon pasting the path to your input images, the categorized output will be stored in *classified_output*
+Optionally, get predictions for a particular Img-Quality split (train, val, or test):
 ```shell
-python -m scripts.get_img_quality.py --input ~/path/to/input/images --output classified_output
-```
-## 5. Additional Details: understanding performance
-### Model training
-
-#### Training with wandb ENABLED
-
-  - **5.1) Activate wandb**<br>
-  **Register/Login** for a [free wandb account](https://wandb.ai/site)<br>
-  *This enables tracking of training and evaluation metrics over time.*
-    ```shell
-    wandb login
-    # Paste your wandb API key
-    ```
-
-    *Multilabel model training:*
-    ```
-    python -m scripts.multilabel --use_wandb True
-    ```
-
-
-#### Training with wandb DISABLED
-*Exclude the wandb tag, for example:*
-```
-python -m scripts.multilabel
+python -m scripts.get_img_quality --hdf5 /path/to/hdf5/input --split split --output classified_output
 ```
 
+# Model training
 
+**Activate wandb**<br>
+Register/Login for a [free wandb account](https://wandb.ai/site)<br>
+*This enables tracking of training and evaluation metrics over time.*
+  ```shell
+  wandb login
+  # Paste your wandb API key
+  ```
+
+**Multilabel model training:**
+  ```
+  # wandb enabled
+  python -m scripts.multilabel --use_wandb True
+  # wandb disabled
+  python -m scripts.multilabel
+  ```
+
+## Evaluation
+
+Evaluate a model on a test set and compare performance with a previously trained model.
+
+Upon pasting the path to a previous model's checkpoint and the test set to score, the evaluation results will be printed with:
+```shell
+python -m scripts.test_evaluation --prev_checkpoint /path/to/previous/model/checkpoint --test_set /path/to/test/set
+```
+
+This assumes the current model's checkpoint is saved as checkpoints/best_multilabel_checkpoint.pth.
 
 </div>
