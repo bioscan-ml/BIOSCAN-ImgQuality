@@ -141,4 +141,35 @@ python -m scripts.test_evaluation --prev_checkpoint /path/to/previous/model/chec
 
 This assumes the current model's checkpoint is saved as checkpoints/best_multilabel_checkpoint.pth.
 
+## Zero-shot CLIP audit
+
+The repository also includes a zero-shot CLIP script for quickly auditing
+concepts such as plants and empty images. It uses competing positive/negative
+prompts and averages several prompt templates. Install OpenAI's CLIP package
+inside the environment first:
+
+```shell
+pip install git+https://github.com/openai/CLIP.git
+```
+
+Run it on an HDF5 split:
+
+```shell
+python -m scripts.clip_zero_shot \
+  --hdf5 dataset/cropped_uncropped_6k_images.hdf5 \
+  --split test \
+  --output classified_output/clip_predictions.csv
+```
+
+Add a custom binary task as `NAME=POSITIVE|NEGATIVE`, or replace the default
+prompt templates with your own:
+
+```shell
+python -m scripts.clip_zero_shot \
+  --hdf5 dataset/cropped_uncropped_6k_images.hdf5 \
+  --task insect="an image of an insect|an image with no insect" \
+  --template "a clear photo of {}" \
+  --template "a specimen photograph of {}"
+```
+
 </div>

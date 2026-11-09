@@ -1,0 +1,21 @@
+{
+  "label": "plant",
+  "image_view": "original",
+  "split": "all",
+  "n_hdf5_images": 9273,
+  "n_matched_labelled": 9273,
+  "accuracy": 0.9993529602070528,
+  "precision": 0.9868995633187773,
+  "recall": 0.9868995633187773,
+  "f1": 0.9868995633187773,
+  "confusion_matrix_rows_true_0_1": [
+    [
+      9041,
+      3
+    ],
+    [
+      3,
+      226
+    ]
+  ]
+}
