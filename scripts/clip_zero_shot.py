@@ -41,6 +41,19 @@ DEFAULT_TASKS = {
             "no botanical specimen",
         ],
     },
+    "bad_colour_balance": {
+        "positive": [
+            "unnatural colour cast",
+            "incorrect white balance",
+            "severe colour imbalance",
+            "unnatural yellow, pink, or other colour tint",
+        ],
+        "negative": [
+            "natural colours",
+            "correct white balance",
+            "no obvious colour cast",
+        ],
+    },
 }
 
 DEFAULT_TEMPLATES = [

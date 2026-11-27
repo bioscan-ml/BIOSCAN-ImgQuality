@@ -42,6 +42,13 @@ def get_hdf5_probabilities(model, device, classes, writer, hdf5_path, split):
     return count
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--hdf5", default=None, help="Flat HDF5 file containing original/cropped images and a split dataset")
+    parser.add_argument("--split", default=None, help="HDF5 split to score, e.g. test")
+    parser.add_argument("--output", required=True, help="Output folder for CSV")
+    parser.add_argument("--checkpoint", default=None, help="Path to a compatible multilabel checkpoint")
+    args = parser.parse_args()
+
     config_path = "config.yaml"
     cfg = open_config(config_path)
     dropout = cfg["multilabel"]["dropout"]
@@ -52,15 +59,12 @@ if __name__ == "__main__":
     
     # Setup model - use full classes for loading checkpoint, then filter outputs
     model, device = initialize_shared_dual_stream_model(dropout, len(classes))
-    checkpoint = torch.load(cfg["multilabel"]["ckpt_path"], map_location=device)
+    checkpoint_path = args.checkpoint or cfg["multilabel"]["ckpt_path"]
+    checkpoint = torch.load(checkpoint_path, map_location=device)
     model.load_state_dict(checkpoint["model_state_dict"])
     model.eval()
 
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--hdf5", default=cfg["global_paths"]["bioscan5m_hdf5_path"], help="Path to HDF5 file")
-    parser.add_argument("--split", default=None, help="HDF5 split to score")
-    parser.add_argument("--output", required=True, help="Output folder for CSV")
-    args = parser.parse_args()
+    hdf5_path = args.hdf5 or cfg["global_paths"]["bioscan5m_hdf5_path"]
 
     output_dir = os.path.expanduser(args.output)
     os.makedirs(output_dir, exist_ok=True)
@@ -71,7 +75,8 @@ if __name__ == "__main__":
 
     print("Getting multilabel probabilities for all images...")
     print(f"Categories: {categories}")
-    print(f"Using HDF5: {args.hdf5}")
+    print(f"Using HDF5: {hdf5_path}")
+    print(f"Using checkpoint: {checkpoint_path}")
     if args.split is not None: print(f"Using split: {args.split}")
     print("-" * 40)
 
@@ -86,7 +91,7 @@ if __name__ == "__main__":
             device=device,
             classes=classes,
             writer=writer,
-            hdf5_path=args.hdf5,
+            hdf5_path=hdf5_path,
             split=args.split,
         )
 

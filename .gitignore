@@ -9,6 +9,8 @@ scripts/training_results.txt
 checkpoints/
 dataset/
 clip_audit/
+predictions/
+model_iterations/
 bioscan_imgquality/utils/__init__.py
 bioscan_imgquality/utils/__pycache__/
 bioscan_imgquality/models/__init__.py
