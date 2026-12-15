@@ -141,4 +141,25 @@ python -m scripts.test_evaluation --prev_checkpoint /path/to/previous/model/chec
 
 This assumes the current model's checkpoint is saved as checkpoints/best_multilabel_checkpoint.pth.
 
+## OpenAI CLIP audit
+
+The supported CLIP workflow runs zero-shot CLIP directly against human ground
+truth.
+
+```shell
+# Install OpenAI's CLIP package inside the environment first:
+pip install git+https://github.com/openai/CLIP.git
+```
+
+Run the audit for every label defined in the CLIP prompts.
+
+```shell
+python -m scripts.clip_audit \
+  --hdf5 /project/3dlg-hcvc/bioscan_img_quality/BIOSCAN_5M.hdf5 \
+  --annotations dataset/metadata/total_anns.csv \
+  --label all \
+  --split test \
+  --image-view original \
+  --output clip_audit/test/original
+```
 </div>

@@ -17,7 +17,10 @@ dependencies = [
     "pandas",
     "Pillow",
     "tqdm",
-    "scikit-learn"
+    "scikit-learn",
+    "ftfy",
+    "regex",
+    "clip @ git+https://github.com/openai/CLIP.git",
 ]
 requires-python = ">=3.7"
 

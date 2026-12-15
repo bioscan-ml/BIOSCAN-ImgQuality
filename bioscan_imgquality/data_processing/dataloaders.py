@@ -229,16 +229,25 @@ class HDF5InferenceDataset(Dataset):
         self.transform = transform
 
         with h5py.File(self.hdf5_path, "r") as f:
-            self.pids = f["processid"].asstr()[:]
-            splits = f["split"].asstr()[:]
-            masks = f["original_images_mask"][:]
+            self.grouped = self.split is not None and self.split in f and "processid" in f[self.split]
+            if self.grouped:
+                group = f[self.split]
+                self.pids = group["processid"].asstr()[:]
+                masks = group["original_images_mask"][:]
+                splits = None
+            else:
+                self.pids = f["processid"].asstr()[:]
+                splits = f["split"].asstr()[:]
+                masks = f["original_images_mask"][:]
 
         # Keep only valid images
         valid_mask = masks > 0
 
         # If a split is specified, filter to that split.
         # Otherwise, use all splits.
-        if self.split is not None:
+        if self.grouped:
+            self.valid_indices = np.nonzero(valid_mask)[0]
+        elif self.split is not None:
             split_match = splits == self.split
             self.valid_indices = np.nonzero(split_match & valid_mask)[0]
         else:
@@ -258,11 +267,12 @@ class HDF5InferenceDataset(Dataset):
         pid = str(self.pids[hdf5_idx])
 
         with h5py.File(self.hdf5_path, "r") as f:
-            original_enc_padded = f["original_images"][hdf5_idx].astype(np.uint8)
-            original_enc_length = f["original_images_mask"][hdf5_idx]
+            group = f[self.split] if self.grouped else f
+            original_enc_padded = group["original_images"][hdf5_idx].astype(np.uint8)
+            original_enc_length = group["original_images_mask"][hdf5_idx]
 
-            cropped_enc_padded = f["cropped_images"][hdf5_idx].astype(np.uint8)
-            cropped_enc_length = f["cropped_images_mask"][hdf5_idx]
+            cropped_enc_padded = group["cropped_images"][hdf5_idx].astype(np.uint8)
+            cropped_enc_length = group["cropped_images_mask"][hdf5_idx]
 
             original_enc = original_enc_padded[:original_enc_length]
             cropped_enc = cropped_enc_padded[:cropped_enc_length]
