@@ -1,0 +1,6 @@
+role,prompt_index,prompt,mean_influence,mean_absolute_influence,std_influence
+negative,1,a fully visible object photographed with clear margins on every side,-0.2628675482820012,0.2629839248554681,0.12225948129693676
+positive,0,only part of an insect is visible because the rest extends beyond the edge of the photograph,0.09233724349929441,0.12097803609559185,0.12562503859347912
+negative,0,an object fully visible inside the frame and not touching the image boundary,0.05070373806635112,0.08335277335351086,0.08736358205830885
+positive,1,a severely clipped object with most of the object outside the image,0.07320780533776489,0.0753857939233703,0.04652259230333057
+positive,2,an object photographed too close to the edge so that part of the object is missing from the frame,-0.008839306208608826,0.06614023957094411,0.07457398344748299

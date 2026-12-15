@@ -1,0 +1,25 @@
+{
+  "label": "corrupted",
+  "view": "cropped",
+  "threshold": 0.81,
+  "validation_f1": 0.6666666666666666,
+  "validation_precision": 1.0,
+  "validation_recall": 0.5,
+  "validation_accuracy": 0.9985663082437276,
+  "test_f1": 0.2857142857142857,
+  "test_precision": 0.5,
+  "test_recall": 0.2,
+  "test_accuracy": 0.9964234620886981,
+  "test_confusion_matrix_rows_true_0_1": [
+    [
+      1392,
+      1
+    ],
+    [
+      4,
+      1
+    ]
+  ],
+  "n_validation": 1395,
+  "n_test": 1398
+}

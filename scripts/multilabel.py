@@ -1,5 +1,9 @@
 import argparse
+import csv
+import json
 import os
+import tempfile
+from collections import defaultdict
 from bioscan_imgquality.models.multilabel_main_train_eval import main_train_eval
 from bioscan_imgquality.data_processing.dataloaders import (
     get_data_loaders,
@@ -15,6 +19,41 @@ from bioscan_imgquality.models.train_helper_functions import (
 )
 
 
+def annotations_json_to_csv(json_path, output_csv, classes):
+    """Convert backend records into the one-hot CSV used by the pipeline."""
+    with open(json_path, "r") as f:
+        records = json.load(f)
+
+    if not isinstance(records, list):
+        raise ValueError("Annotation JSON must contain a list of records")
+
+    id_to_classes = defaultdict(set)
+    for index, record in enumerate(records):
+        if not isinstance(record, dict) or "id" not in record or "type" not in record:
+            raise ValueError(
+                f"Annotation record {index} must contain 'id' and 'type' fields"
+            )
+        if not isinstance(record["type"], list):
+            raise ValueError(f"Annotation record {index} field 'type' must be a list")
+
+        unknown_classes = set(record["type"]) - set(classes)
+        if unknown_classes:
+            raise ValueError(
+                f"Annotation record {index} contains unknown labels: "
+                f"{sorted(unknown_classes)}"
+            )
+
+        id_to_classes[str(record["id"])].update(record["type"])
+
+    with open(output_csv, "w", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["id"] + classes)
+        for image_id, image_classes in id_to_classes.items():
+            writer.writerow(
+                [image_id] + [int(label in image_classes) for label in classes]
+            )
+
+
 def main():
 
     # Parse command-line arguments
@@ -24,11 +63,32 @@ def main():
     parser.add_argument(
         "--use_wandb", type=bool, default=False, help="Enable wandb logging"
     )
+    parser.add_argument(
+        "--annotations-json",
+        default=None,
+        help="Optional backend annotation JSON containing records with id and type fields",
+    )
  
     args = parser.parse_args()
 
     config_path = "config.yaml"
     cfg = open_config(config_path)
+
+    annotation_tmpdir = None
+    if args.annotations_json:
+        annotation_tmpdir = tempfile.TemporaryDirectory()
+        img_anns = os.path.join(annotation_tmpdir.name, "annotations.csv")
+        annotations_json_to_csv(
+            args.annotations_json,
+            img_anns,
+            cfg["global_classes"]["classes"],
+        )
+    else:
+        img_anns = cfg["sample_classes"]["total_anns"]
+        shared_csv = os.getenv("IMQ_ANNOTATIONS_CSV", "/project/3dlg-hcvc/bioscan_img_quality/annotations/total_anns.csv")
+        if os.path.isfile(shared_csv):
+            img_anns = shared_csv
+            print(f"Using shared annotations: {img_anns}")
 
     # Define image directories
     # uncropped_dir = cfg["global_paths"]["bioscan_5m_imgs"]
@@ -39,7 +99,6 @@ def main():
     training_results = cfg["global_paths"]["training_results"]
 
     # Define annotation directories
-    img_anns = cfg["sample_classes"]["total_anns"]
     train_anns_pth = cfg["global_paths"]["train_anns_pth"]
     val_anns_pth = cfg["global_paths"]["val_anns_pth"]
     test_anns_pth = cfg["global_paths"]["test_anns_pth"]
@@ -85,6 +144,9 @@ def main():
     )
 
     write_training_results(training_results, train_df_breakdown, val_df_breakdown, test_df_breakdown, results)
+
+    if annotation_tmpdir is not None:
+        annotation_tmpdir.cleanup()
 
     # shutil.rmtree(output_dir)
 

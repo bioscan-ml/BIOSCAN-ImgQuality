@@ -1,0 +1,25 @@
+{
+  "label": "multi_insect",
+  "view": "cropped",
+  "threshold": 0.99,
+  "validation_f1": 0.25,
+  "validation_precision": 0.1728395061728395,
+  "validation_recall": 0.45161290322580644,
+  "validation_accuracy": 0.9397849462365592,
+  "test_f1": 0.39215686274509803,
+  "test_precision": 0.3125,
+  "test_recall": 0.5263157894736842,
+  "test_accuracy": 0.9556509298998569,
+  "test_confusion_matrix_rows_true_0_1": [
+    [
+      1316,
+      44
+    ],
+    [
+      18,
+      20
+    ]
+  ],
+  "n_validation": 1395,
+  "n_test": 1398
+}

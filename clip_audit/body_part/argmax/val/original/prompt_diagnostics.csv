@@ -1,0 +1,10 @@
+role,prompt_index,prompt,mean_influence,mean_absolute_influence,std_influence
+positive,4,only a detached part of an insect is visible in the dish,0.07875259856169368,0.07994025225707707,0.059713632243223666
+negative,1,a complete insect with all major body parts connected,-0.024674309977066558,0.02821306820197772,0.03020674893280803
+positive,3,"a separated insect head, thorax, abdomen, leg, or wing",0.020933203906568575,0.026721888695139185,0.0444398951025831
+positive,1,a detached insect wing with no complete insect visible,-0.020026561916942666,0.022370059569249444,0.0376568637305967
+negative,2,"an insect specimen whose legs, wings, and antennae are attached to its body",-0.005190027358284133,0.020018741755502625,0.03199822748306518
+negative,0,"a complete intact insect with its head, body, legs, and wings attached",0.010992483848098358,0.017190550556105952,0.020408809358919235
+positive,5,an insect appendage lying separately from the rest of the insect,-0.00979287619018213,0.01613725315926323,0.020805835136004168
+positive,0,a detached insect leg photographed by itself,-0.008412604893834788,0.012351507130062282,0.020261709315374063
+positive,2,an isolated insect antenna or appendage with no whole insect present,0.0038881589434907426,0.010226445300604707,0.018388778614205157

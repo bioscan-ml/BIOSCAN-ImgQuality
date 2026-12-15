@@ -1,0 +1,25 @@
+{
+  "label": "frag",
+  "view": "original",
+  "threshold": 0.76,
+  "validation_f1": 0.10238907849829351,
+  "validation_precision": 0.058365758754863814,
+  "validation_recall": 0.4166666666666667,
+  "validation_accuracy": 0.8114695340501792,
+  "test_f1": 0.06593406593406594,
+  "test_precision": 0.037037037037037035,
+  "test_recall": 0.3,
+  "test_accuracy": 0.8175965665236051,
+  "test_confusion_matrix_rows_true_0_1": [
+    [
+      1134,
+      234
+    ],
+    [
+      21,
+      9
+    ]
+  ],
+  "n_validation": 1395,
+  "n_test": 1398
+}

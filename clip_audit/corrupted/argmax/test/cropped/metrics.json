@@ -1,0 +1,22 @@
+{
+  "label": "corrupted",
+  "image_view": "cropped",
+  "split": "test",
+  "threshold": 0.5,
+  "n_hdf5_images": 1398,
+  "n_matched_labelled": 1398,
+  "accuracy": 0.8605150214592274,
+  "precision": 0.005208333333333333,
+  "recall": 0.2,
+  "f1": 0.01015228426395939,
+  "confusion_matrix_rows_true_0_1": [
+    [
+      1202,
+      191
+    ],
+    [
+      4,
+      1
+    ]
+  ]
+}

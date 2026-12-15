@@ -1,0 +1,25 @@
+{
+  "label": "larvae",
+  "view": "original",
+  "threshold": 0.86,
+  "validation_f1": 0.43902439024390244,
+  "validation_precision": 0.54,
+  "validation_recall": 0.3698630136986301,
+  "validation_accuracy": 0.9505376344086022,
+  "test_f1": 0.3511450381679389,
+  "test_precision": 0.46938775510204084,
+  "test_recall": 0.2804878048780488,
+  "test_accuracy": 0.9391988555078684,
+  "test_confusion_matrix_rows_true_0_1": [
+    [
+      1290,
+      26
+    ],
+    [
+      59,
+      23
+    ]
+  ],
+  "n_validation": 1395,
+  "n_test": 1398
+}

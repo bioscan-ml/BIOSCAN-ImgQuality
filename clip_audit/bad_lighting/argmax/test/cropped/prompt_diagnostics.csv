@@ -1,0 +1,5 @@
+role,prompt_index,prompt,mean_influence,mean_absolute_influence,std_influence
+negative,1,"bright, pale, washed-out, or overexposed image",-0.3929744285154283,0.39367049162106876,0.1868355531185358
+positive,1,Low-contrast images,0.1610495465260015,0.16107822608106764,0.08139012183543957
+negative,0,well-exposed photograph,0.02308879274134131,0.13573658070626946,0.16714075299385686
+positive,0,low light images,-0.05455372207138544,0.07266539246915109,0.07621185250954053

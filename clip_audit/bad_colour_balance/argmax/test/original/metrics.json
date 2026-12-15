@@ -1,0 +1,22 @@
+{
+  "label": "bad_colour_balance",
+  "image_view": "original",
+  "split": "test",
+  "threshold": 0.5,
+  "n_hdf5_images": 1398,
+  "n_matched_labelled": 1398,
+  "accuracy": 0.9055793991416309,
+  "precision": 0.5020080321285141,
+  "recall": 0.9398496240601504,
+  "f1": 0.6544502617801047,
+  "confusion_matrix_rows_true_0_1": [
+    [
+      1141,
+      124
+    ],
+    [
+      8,
+      125
+    ]
+  ]
+}

@@ -1,0 +1,5 @@
+role,prompt_index,prompt,mean_influence,mean_absolute_influence,std_influence
+negative,0,white-balanced biological specimen photograph,-0.22129035703143377,0.22221022430823673,0.17332328402559383
+negative,1,"an insect's natural pigmentation, not incorrect white balance",-0.1685121946019495,0.16962002976484417,0.12406209410418215
+positive,1,faint pastel pink or yellow tint washing over the image,0.12641733745283723,0.13332370899752408,0.13438023664882948
+positive,0,unnatural yellow colour cast,0.08876175857724063,0.09053418916806752,0.08637670861109695

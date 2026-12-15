@@ -1,0 +1,25 @@
+{
+  "label": "plant",
+  "view": "cropped",
+  "threshold": 0.48,
+  "validation_f1": 1.0,
+  "validation_precision": 1.0,
+  "validation_recall": 1.0,
+  "validation_accuracy": 1.0,
+  "test_f1": 0.9152542372881356,
+  "test_precision": 0.9,
+  "test_recall": 0.9310344827586207,
+  "test_accuracy": 0.9964234620886981,
+  "test_confusion_matrix_rows_true_0_1": [
+    [
+      1366,
+      3
+    ],
+    [
+      2,
+      27
+    ]
+  ],
+  "n_validation": 1395,
+  "n_test": 1398
+}

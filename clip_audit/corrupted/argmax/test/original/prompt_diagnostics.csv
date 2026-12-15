@@ -1,0 +1,13 @@
+role,prompt_index,prompt,mean_influence,mean_absolute_influence,std_influence
+negative,4,normal clear petri dish or glass container photographed from above,-0.056477809251580545,0.057379883410241216,0.025241696087192685
+positive,1,"horizontal scanlines, broken bands, or distorted rows of pixels obscuring the image",-0.016564509863012573,0.031171458371940238,0.04307339415243335
+negative,6,a small biological specimen in an intact low-contrast image,-0.012908542787560259,0.02460599286536365,0.03415949876205135
+positive,3,biological specimen image with severe block noise or transmission artifacts that destroy image details,0.02078642894964244,0.023862513531337844,0.023311939332901627
+positive,0,visibly corrupted and unusable biological specimen image with severe digital damage,0.013397594885194463,0.020914424715086668,0.02521048311133525
+negative,5,"transparent liquid, circular reflections, glare, bubbles, or bright rings in an intact image",-0.008255549688864824,0.020668564399954823,0.029648847010196423
+negative,0,"clear, intact biological specimen photograph",-0.00687017546798794,0.01976522294343456,0.030174360604835963
+positive,2,"partially decoded image with missing, duplicated, or greyed-out regions",-0.0074534975265409895,0.017263324865311895,0.0247103601543656
+negative,1,correctly rendered image with continuous details and no digital distortion,0.01131404534505896,0.01388909070331534,0.011842686644538563
+negative,2,"image with a global yellow, pink, blue, or green colour cast but no structural damage",0.0002863498485230112,0.012378161053942018,0.021909834351934627
+negative,7,"image with natural colour variation, reflections, glare, or low contrast but no corruption",0.009318517061358103,0.011363344265678324,0.009145992538448137
+negative,3,bad white balance or colour balance in an otherwise intact image,0.004759437867569522,0.0075775901573804745,0.008569054250013105

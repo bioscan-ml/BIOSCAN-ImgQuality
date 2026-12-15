@@ -1,0 +1,25 @@
+{
+  "label": "bad_colour_balance",
+  "view": "original",
+  "threshold": 0.84,
+  "validation_f1": 0.9230769230769231,
+  "validation_precision": 0.9661016949152542,
+  "validation_recall": 0.8837209302325582,
+  "validation_accuracy": 0.9863799283154122,
+  "test_f1": 0.8861788617886179,
+  "test_precision": 0.9646017699115044,
+  "test_recall": 0.8195488721804511,
+  "test_accuracy": 0.9799713876967096,
+  "test_confusion_matrix_rows_true_0_1": [
+    [
+      1261,
+      4
+    ],
+    [
+      24,
+      109
+    ]
+  ],
+  "n_validation": 1395,
+  "n_test": 1398
+}

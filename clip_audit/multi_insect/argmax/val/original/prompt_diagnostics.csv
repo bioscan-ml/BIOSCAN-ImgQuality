@@ -1,0 +1,8 @@
+role,prompt_index,prompt,mean_influence,mean_absolute_influence,std_influence
+negative,1,empty dish with no insect or insect fragment visible,-0.1991347185501288,0.2002914729346204,0.201873586439379
+positive,2,two or more identifiable insect specimens in the same container,0.06375421578459706,0.06435205199065999,0.08569707310855319
+negative,0,singular object in the image,0.035901539961454426,0.0563858729199044,0.09189495464486483
+positive,4,"an insect and a clearly detached wing, leg, or body fragment in the same image",0.013451208898841027,0.017423941240158586,0.03043384019561467
+positive,1,"multiple separate insect bodies in one image, each with its own head and body",-0.01487405964283533,0.016100516065447774,0.02554384606537304
+positive,3,a photograph containing several separate insect individuals,-0.015115761716172472,0.015817467799897584,0.023620152230306227
+positive,0,two or more distinct insects visible in the same photograph,0.0017214035469492878,0.009976491837542819,0.01782809511553019

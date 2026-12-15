@@ -1,0 +1,9 @@
+role,prompt_index,prompt,mean_influence,mean_absolute_influence,std_influence
+negative,2,"a single detached leg, antenna, hair, or other thin appendage",-0.1745444358156253,0.17744819014717067,0.13150495953087468
+negative,0,"adult insect with legs, antennae, or large compound eyes",0.03763401739292621,0.08521424425685759,0.10777658372464373
+negative,1,"detached insect body fragment, leg, or wing",-0.07050359065270578,0.07968057655282051,0.0915528929787818
+positive,1,small worm-like immature insect with no wings or developed legs,0.04525897924447813,0.04846592846353234,0.04108233956789972
+positive,4,a larva with a small head and tiny undeveloped appendages but no functional wings,0.03644342956760745,0.03831344013382751,0.034257352660648006
+positive,2,immature insect larva whose body is soft and not adult-like,-0.029407001604863498,0.034062033181669574,0.028936392854559068
+positive,3,"an elongated, segmented, tapered soft-bodied insect larva",-0.013016477495091416,0.022876000014637802,0.027781254624324063
+positive,0,insect larva that is clearly soft-bodied and worm-like,-0.005200954931070461,0.018109022130134874,0.022789713018088246

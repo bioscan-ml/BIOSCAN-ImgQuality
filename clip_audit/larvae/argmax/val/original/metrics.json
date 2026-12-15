@@ -1,0 +1,22 @@
+{
+  "label": "larvae",
+  "image_view": "original",
+  "split": "val",
+  "threshold": 0.5,
+  "n_hdf5_images": 1395,
+  "n_matched_labelled": 1395,
+  "accuracy": 0.4351254480286738,
+  "precision": 0.0799059929494712,
+  "recall": 0.9315068493150684,
+  "f1": 0.1471861471861472,
+  "confusion_matrix_rows_true_0_1": [
+    [
+      539,
+      783
+    ],
+    [
+      5,
+      68
+    ]
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "label": "bad_lighting",
+  "view": "original",
+  "threshold": 0.78,
+  "validation_f1": 0.4375,
+  "validation_precision": 0.4666666666666667,
+  "validation_recall": 0.4117647058823529,
+  "validation_accuracy": 0.9870967741935484,
+  "test_f1": 0.14814814814814814,
+  "test_precision": 0.18181818181818182,
+  "test_recall": 0.125,
+  "test_accuracy": 0.9835479256080114,
+  "test_confusion_matrix_rows_true_0_1": [
+    [
+      1373,
+      9
+    ],
+    [
+      14,
+      2
+    ]
+  ],
+  "n_validation": 1395,
+  "n_test": 1398
+}

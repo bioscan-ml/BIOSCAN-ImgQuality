@@ -1,0 +1,22 @@
+{
+  "label": "bad_lighting",
+  "image_view": "original",
+  "split": "test",
+  "threshold": 0.5,
+  "n_hdf5_images": 1398,
+  "n_matched_labelled": 1398,
+  "accuracy": 0.8190271816881259,
+  "precision": 0.05947955390334572,
+  "recall": 1.0,
+  "f1": 0.11228070175438597,
+  "confusion_matrix_rows_true_0_1": [
+    [
+      1129,
+      253
+    ],
+    [
+      0,
+      16
+    ]
+  ]
+}

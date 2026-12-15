@@ -1,0 +1,22 @@
+{
+  "label": "frag",
+  "image_view": "original",
+  "split": "test",
+  "threshold": 0.5,
+  "n_hdf5_images": 1398,
+  "n_matched_labelled": 1398,
+  "accuracy": 0.530758226037196,
+  "precision": 0.03283582089552239,
+  "recall": 0.7333333333333333,
+  "f1": 0.06285714285714286,
+  "confusion_matrix_rows_true_0_1": [
+    [
+      720,
+      648
+    ],
+    [
+      8,
+      22
+    ]
+  ]
+}

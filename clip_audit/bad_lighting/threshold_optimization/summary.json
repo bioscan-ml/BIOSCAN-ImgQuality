@@ -1,0 +1,52 @@
+[
+  {
+    "label": "bad_lighting",
+    "view": "original",
+    "threshold": 0.78,
+    "validation_f1": 0.4375,
+    "validation_precision": 0.4666666666666667,
+    "validation_recall": 0.4117647058823529,
+    "validation_accuracy": 0.9870967741935484,
+    "test_f1": 0.14814814814814814,
+    "test_precision": 0.18181818181818182,
+    "test_recall": 0.125,
+    "test_accuracy": 0.9835479256080114,
+    "test_confusion_matrix_rows_true_0_1": [
+      [
+        1373,
+        9
+      ],
+      [
+        14,
+        2
+      ]
+    ],
+    "n_validation": 1395,
+    "n_test": 1398
+  },
+  {
+    "label": "bad_lighting",
+    "view": "cropped",
+    "threshold": 0.81,
+    "validation_f1": 0.3783783783783784,
+    "validation_precision": 0.35,
+    "validation_recall": 0.4117647058823529,
+    "validation_accuracy": 0.9835125448028674,
+    "test_f1": 0.3225806451612903,
+    "test_precision": 0.3333333333333333,
+    "test_recall": 0.3125,
+    "test_accuracy": 0.9849785407725322,
+    "test_confusion_matrix_rows_true_0_1": [
+      [
+        1372,
+        10
+      ],
+      [
+        11,
+        5
+      ]
+    ],
+    "n_validation": 1395,
+    "n_test": 1398
+  }
+]

@@ -1,0 +1,6 @@
+role,prompt_index,prompt,mean_influence,mean_absolute_influence,std_influence
+positive,1,indistinct blob with no sharp details,0.10642667999557857,0.11933127593910021,0.11040021358183529
+negative,2,a clear image with well-defined details and no blur,-0.08745154798795272,0.08766809395601219,0.08117368045424248
+positive,0,small blur in image,0.07987679861799737,0.08055255326766214,0.07460413954351439
+negative,0,"a sharply focused insect with distinct legs, wings, and body features",0.01827097743462544,0.08046728957905083,0.09638377719775763
+negative,1,a sharp in-focus photograph of an insect with crisp edges,0.010950373414750327,0.03057575338807184,0.03841129666997725

@@ -1,0 +1,22 @@
+{
+  "label": "multi_insect",
+  "image_view": "original",
+  "split": "val",
+  "threshold": 0.5,
+  "n_hdf5_images": 1395,
+  "n_matched_labelled": 1395,
+  "accuracy": 0.6953405017921147,
+  "precision": 0.06222222222222222,
+  "recall": 0.9032258064516129,
+  "f1": 0.11642411642411643,
+  "confusion_matrix_rows_true_0_1": [
+    [
+      942,
+      422
+    ],
+    [
+      3,
+      28
+    ]
+  ]
+}

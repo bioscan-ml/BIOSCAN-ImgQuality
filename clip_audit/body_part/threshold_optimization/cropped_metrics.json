@@ -1,0 +1,25 @@
+{
+  "label": "body_part",
+  "view": "cropped",
+  "threshold": 0.97,
+  "validation_f1": 0.13740458015267176,
+  "validation_precision": 0.08071748878923767,
+  "validation_recall": 0.46153846153846156,
+  "validation_accuracy": 0.8379928315412186,
+  "test_f1": 0.1411764705882353,
+  "test_precision": 0.08490566037735849,
+  "test_recall": 0.4186046511627907,
+  "test_accuracy": 0.8433476394849786,
+  "test_confusion_matrix_rows_true_0_1": [
+    [
+      1161,
+      194
+    ],
+    [
+      25,
+      18
+    ]
+  ],
+  "n_validation": 1395,
+  "n_test": 1398
+}

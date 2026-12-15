@@ -1,0 +1,11 @@
+role,prompt_index,prompt,mean_influence,mean_absolute_influence,std_influence
+negative,2,"a visible insect with a recognizable body, legs, wings, or antennae",0.06228919199141837,0.06374564612906267,0.061336598702881336
+negative,1,a tiny pale or translucent insect specimen in a well,-0.055129181043952216,0.055229901807353224,0.05568351812577719
+positive,4,an empty dish showing only the background,0.025180675018473344,0.028731863644587453,0.04231447940939147
+negative,0,an insect visible in a petri dish,-0.02582815972028,0.026892518899192832,0.030530586250848684
+negative,4,a small insect larva or worm-like specimen in a dish,-0.017771728971817925,0.025444876153245803,0.036558340711033824
+positive,2,a petri dish containing only its background surface,0.020070351875907253,0.0214843344971901,0.028210544554559503
+positive,0,an unoccupied ringed well with only dish reflections visible,0.015644466447100498,0.01886475539293013,0.02640638719460366
+positive,1,an empty circular well,0.00451038962142067,0.017572931765142505,0.027558695790101714
+negative,3,a clearly visible detached insect body part or fragment in the dish,-0.007119782649640804,0.01385623290924987,0.021139943103293247
+positive,3,an unoccupied petri dish,0.006158356990468507,0.011029572754535252,0.01764815257333197

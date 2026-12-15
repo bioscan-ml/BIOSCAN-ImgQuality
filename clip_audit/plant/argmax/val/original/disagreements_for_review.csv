@@ -1,0 +1,2 @@
+id,annotation,clip_probability_positive,clip_prediction,agreement,confidence,prompt_influence_json
+PHGGC157-22,1,0.49119946360588074,0,False,0.017601072788238525,"{""negative_0"": -0.10027310252189636, ""negative_1"": -0.16762927174568176, ""positive_0"": 0.14569833874702454, ""positive_1"": -0.007481127977371216, ""positive_2"": 0.02070331573486328}"

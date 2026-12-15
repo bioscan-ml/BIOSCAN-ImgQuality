@@ -1,0 +1,22 @@
+{
+  "label": "body_part",
+  "image_view": "original",
+  "split": "test",
+  "threshold": 0.5,
+  "n_hdf5_images": 1398,
+  "n_matched_labelled": 1398,
+  "accuracy": 0.09585121602288985,
+  "precision": 0.03289977046671767,
+  "recall": 1.0,
+  "f1": 0.0637037037037037,
+  "confusion_matrix_rows_true_0_1": [
+    [
+      91,
+      1264
+    ],
+    [
+      0,
+      43
+    ]
+  ]
+}
